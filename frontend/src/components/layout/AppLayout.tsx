@@ -2,19 +2,25 @@ import { useState } from 'react'
 import { Outlet } from 'react-router'
 import { X } from 'lucide-react'
 import { Header } from './Header'
+import { Dialog } from '@/components/ui/Dialog'
+import { useAuth } from '@/features/auth/hooks/useCurrentUser'
 import { Sidebar } from './Sidebar'
 
 export function AppLayout() {
+  const { user } = useAuth()
   const [mobileOpen, setMobileOpen] = useState(false)
   return (
-    <div className="min-h-screen bg-[#f6f8fc]">
+    <div className={`min-h-dvh bg-[#f6f8fc] ${user?.role === 'STUDENT' ? 'student-portal' : ''}`} >
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-[260px] border-r border-slate-200/80 bg-white px-4 py-5 lg:block">
         <Brand />
         <div className="mt-8"><Sidebar /></div>
         <div className="absolute inset-x-4 bottom-5 rounded-2xl bg-gradient-to-br from-brand-50 to-cyan-50 p-4"><div className="grid size-9 place-items-center rounded-xl bg-white text-brand-700 shadow-sm"><BookIcon /></div><p className="mt-3 text-sm font-semibold text-slate-800">Học tập chủ động</p><p className="mt-1 text-xs leading-5 text-slate-500">Không gian hỗ trợ dạy và học hiệu quả hơn mỗi ngày.</p></div>
       </aside>
       <div className="lg:pl-[260px]"><Header onMenuClick={() => setMobileOpen(true)} /><main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-7 sm:py-8"><Outlet /></main></div>
-      {mobileOpen && <div className="fixed inset-0 z-50 bg-slate-950/35 lg:hidden" onClick={() => setMobileOpen(false)}><aside aria-label="Điều hướng di động" className="h-full w-[min(84vw,320px)] bg-white p-4 shadow-2xl" onClick={(event) => event.stopPropagation()}><div className="flex items-center justify-between"><Brand /><button type="button" aria-label="Đóng điều hướng" onClick={() => setMobileOpen(false)} className="grid size-10 place-items-center rounded-xl hover:bg-slate-100"><X className="size-5" /></button></div><div className="mt-7"><Sidebar onNavigate={() => setMobileOpen(false)} /></div></aside></div>}
+      <Dialog open={mobileOpen} title="Điều hướng di động" onClose={() => setMobileOpen(false)}>
+        <div className="flex items-center justify-between"><Brand /><button type="button" aria-label="Đóng điều hướng" onClick={() => setMobileOpen(false)} className="grid size-11 place-items-center rounded-xl hover:bg-slate-100"><X className="size-5" /></button></div>
+        <div className="mt-4"><Sidebar onNavigate={() => setMobileOpen(false)} /></div>
+      </Dialog>
     </div>
   )
 }

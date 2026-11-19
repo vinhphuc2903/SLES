@@ -44,3 +44,14 @@ button, input { font: inherit; }
 button { cursor: pointer; }
 ::selection { background: #dbeeff; color: #194d91; }
 :focus-visible { outline-offset: 2px; }
+
+/* Contain intrinsic sizes without hiding inaccessible content off screen. */
+.student-portal main { min-width: 0; overflow-wrap: anywhere; }
+.student-portal main :where(a:not(.markdown-preview a)) { display: inline-flex; min-height: 44px; align-items: center; }
+.student-portal main :where(fieldset, article) { min-width: 0; }
+.markdown-preview img { max-width: 100%; height: auto; }
+.markdown-preview pre { max-width: 100%; white-space: pre; }
+.markdown-preview table { display: block; max-width: 100%; overflow-x: auto; }
+@media (max-width: 639px) {
+  input, select, textarea { font-size: 16px; }
+}

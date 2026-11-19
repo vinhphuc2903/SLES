@@ -101,3 +101,7 @@ The Phase 14A extension adds bulk management coverage: see [BulkDeleteManagement
 ## Phase 13C container workflow
 
 [Docker Build & Publish](ContainerRegistry13C.md) calls all three workflows through `workflow_call` and requires their success before publishing the scanned OCI images. Their concurrency groups have distinct backend/frontend/e2e prefixes to prevent reusable-job cancellation collisions. Existing standalone triggers/checks remain. The Docker workflow alone supports version tags, build-only PRs and opt-in manual publication on main; only its publish job has `packages: write`. See the linked document for tags, Trivy policy, SPDX artifacts, permissions and the local/hosted verification boundary.
+
+## Student responsive browser coverage
+
+The E2E workflow also runs `npm run test:responsive` after the real API suite. This separate Chromium suite uses synthetic API fixtures and six viewport sizes (320–1440px); no database is used. It covers 30 student interaction flows and one 390px screenshot capture; the screenshot-only case is intentionally skipped at the other five widths. See [Student mobile UI](StudentMobileResponsive.md) for coverage and native-device limitations.

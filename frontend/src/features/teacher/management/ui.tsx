@@ -13,7 +13,7 @@ export function ConfirmAction({label,description,resource,run,onDone,destructive
  {error&&<p role="alert" className="text-sm text-rose-700">{error}</p>}</>
 }
 export function SearchToolbar({keyword,status,statuses=[],filter}:{keyword?:string;status?:string;statuses?:string[];filter:(form:HTMLFormElement)=>void}){
- return <form key={(keyword??'')+(status??'')} className="flex flex-wrap gap-3" onSubmit={e=>{e.preventDefault();filter(e.currentTarget)}}><input aria-label="Tìm kiếm" name="keyword" defaultValue={keyword} className="min-h-11 rounded-xl border border-slate-200 px-3" placeholder="Tìm kiếm..." />
+ return <form key={(keyword??'')+(status??'')} className="flex flex-wrap gap-3" onSubmit={e=>{e.preventDefault();filter(e.currentTarget)}}><input aria-label="Tìm kiếm" name="keyword" defaultValue={keyword} className="min-h-11 min-w-0 max-w-full rounded-xl border border-slate-200 px-3" placeholder="Tìm kiếm..." />
  {statuses.length>0&&<select aria-label="Lọc trạng thái" name="status" defaultValue={status??''} className="rounded-xl border border-slate-200 p-3"><option value="">Tất cả trạng thái</option>{statuses.map(s=><option key={s} value={s}>{labels[s]}</option>)}</select>}<Button type="submit" variant="secondary">Áp dụng</Button></form>
 }
 

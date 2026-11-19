@@ -7,7 +7,7 @@ export function ConfirmationDialog({ open, title, description, confirmLabel = 'X
 }) {
   return <Dialog open={open} title={title} onClose={onCancel} busy={busy}>
     <p className="mt-2 text-sm leading-6 text-slate-600">{description}</p>
-    <div className="mt-6 flex justify-end gap-3">
+    <div className="mt-6 flex flex-wrap justify-end gap-3">
       <Button variant="secondary" disabled={busy} onClick={onCancel}>{cancelLabel}</Button>
       <Button variant={destructive ? 'danger' : 'primary'} loading={busy} onClick={onConfirm}>{confirmLabel}</Button>
     </div>

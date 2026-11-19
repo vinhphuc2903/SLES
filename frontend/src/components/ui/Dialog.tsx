@@ -14,7 +14,7 @@ export function Dialog({ open, title, children, onClose, busy = false }: PropsWi
     const previous = document.activeElement as HTMLElement | null
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    const focusable = () => [...(panel.current?.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), [href], [tabindex="0"]') ?? [])]
+    const focusable = () => [...(panel.current?.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [href], [tabindex="0"]') ?? [])]
     ;(focusable()[0] ?? panel.current)?.focus()
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && !busyRef.current) closeRef.current()
@@ -35,10 +35,10 @@ export function Dialog({ open, title, children, onClose, busy = false }: PropsWi
   }, [open])
   if (!open) return null
   return createPortal(
-    <div className="fixed inset-0 z-[70] grid place-items-center overflow-y-auto bg-slate-950/40 px-4 py-8"
+    <div className="fixed inset-0 z-[70] grid h-dvh place-items-center overflow-y-auto bg-slate-950/40 px-3 py-3 sm:px-4 sm:py-8"
       onMouseDown={(event) => { if (!busy && event.target === event.currentTarget) onClose() }}>
       <section ref={panel} role="dialog" tabIndex={-1} aria-modal="true" aria-labelledby={titleId} aria-busy={busy}
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
+        className="max-h-[calc(100dvh-1.5rem)] w-full min-w-0 max-w-lg overflow-y-auto overscroll-contain rounded-2xl bg-white p-4 [overflow-wrap:anywhere] sm:max-h-[90dvh] sm:p-6 shadow-2xl">
         <h2 id={titleId} className="text-lg font-bold text-slate-900">{title}</h2>
         {children}
       </section>

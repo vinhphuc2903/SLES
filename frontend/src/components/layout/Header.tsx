@@ -25,13 +25,13 @@ export function Header({ onMenuClick }: { onMenuClick: () => void }) {
   return (
     <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-xl sm:px-7">
       <div className="flex items-center gap-3">
-        <button type="button" aria-label="Mở điều hướng" onClick={onMenuClick} className="grid size-10 place-items-center rounded-xl text-slate-600 hover:bg-slate-100 lg:hidden"><Menu className="size-5" /></button>
+        <button type="button" aria-label="Mở điều hướng" onClick={onMenuClick} className="grid size-11 place-items-center rounded-xl text-slate-600 hover:bg-slate-100 lg:hidden"><Menu className="size-5" /></button>
         <div className="hidden text-sm text-slate-500 sm:block">Nền tảng học tập và kiểm tra thông minh</div>
       </div>
       <div className="flex items-center gap-2 sm:gap-4">
-        <button type="button" aria-label="Thông báo" className="grid size-10 place-items-center rounded-xl text-slate-500 hover:bg-slate-100"><Bell className="size-[18px]" /></button>
+        <button type="button" aria-label="Thông báo" className="grid size-11 place-items-center rounded-xl text-slate-500 hover:bg-slate-100"><Bell className="size-[18px]" /></button>
         <div className="relative">
-          <button type="button" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)} className="flex min-h-11 items-center gap-2 rounded-xl px-1.5 text-left hover:bg-slate-50 sm:gap-3 sm:px-2">
+          <button type="button" aria-label={"Menu tài khoản của " + user.fullName} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)} className="flex min-h-11 items-center gap-2 rounded-xl px-1.5 text-left hover:bg-slate-50 sm:gap-3 sm:px-2">
             <span className="grid size-9 place-items-center rounded-full bg-brand-100 text-xs font-bold text-brand-800">{initials}</span>
             <span className="hidden min-w-0 sm:block"><span className="block max-w-36 truncate text-sm font-semibold text-slate-800">{user.fullName}</span><span className="block text-xs text-slate-500">{roleLabels[user.role]}</span></span>
             <ChevronDown className="hidden size-4 text-slate-400 sm:block" />

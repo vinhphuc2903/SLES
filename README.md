@@ -511,3 +511,7 @@ See [Bulk management rules, API, audit and tests](docs/BulkDeleteManagement.md) 
 ## Container registry pipeline
 
 See [Phase 13C container images, scans, SBOM and GHCR](docs/ContainerRegistry13C.md). Publication is gated on backend, frontend, E2E and image security checks; no deployment is included.
+
+## Student mobile UI
+
+See [responsive audit, Before/After screenshots and verification](docs/StudentMobileResponsive.md) for the six-viewport Student Portal review and `npm run test:responsive`.
