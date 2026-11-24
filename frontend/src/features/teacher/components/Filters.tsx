@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/Button'
 import { useGrades, useSubjects } from '../hooks/queries'
 import type { Filters as Params } from '../types/contracts'
-const selectClass = 'min-h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm'
+const selectClass = 'min-h-11 min-w-0 max-w-full rounded-xl border border-slate-200 bg-white px-3 text-sm'
 export function Filters({ chapters = false, params, onFilter }: { chapters?: boolean; params: Params; onFilter: (form: HTMLFormElement) => void }) {
   const grades = useGrades()
   return <form key={JSON.stringify(params)} className="flex flex-wrap gap-3" onSubmit={event => { event.preventDefault(); onFilter(event.currentTarget) }}>

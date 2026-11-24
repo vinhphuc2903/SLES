@@ -10,7 +10,7 @@ export function AppLayout() {
   const { user } = useAuth()
   const [mobileOpen, setMobileOpen] = useState(false)
   return (
-    <div className={`min-h-dvh bg-[#f6f8fc] ${user?.role === 'STUDENT' ? 'student-portal' : ''}`} >
+    <div className={`min-h-dvh bg-[#f6f8fc] ${user?.role === 'STUDENT' ? 'student-portal' : 'management-portal'}`} >
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-[260px] border-r border-slate-200/80 bg-white px-4 py-5 lg:block">
         <Brand />
         <div className="mt-8"><Sidebar /></div>

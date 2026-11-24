@@ -50,7 +50,7 @@ function Statistics({ resource }: { resource: 'teachers' | 'subjects' }) {
   if (queries.some((query) => query.isPending)) return <ListSkeleton />
   return <section aria-label={title} className="rounded-2xl border border-slate-200 bg-white p-6">
     <h2 className="font-bold text-slate-900">{title}</h2>
-    <dl className="mt-5 grid grid-cols-3 gap-3">
+    <dl className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
       {['Tổng số', 'Đang hoạt động', 'Ngừng hoạt động'].map((label, index) => <div key={label} className="rounded-xl bg-slate-50 px-3 py-4">
         <dt className="text-xs leading-5 text-slate-500">{label}</dt>
         <dd className="mt-2 text-2xl font-bold text-slate-900">{new Intl.NumberFormat('vi-VN').format(queries[index]?.data?.totalCount ?? 0)}</dd>

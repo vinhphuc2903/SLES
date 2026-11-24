@@ -43,11 +43,11 @@ export function BulkManagement<T extends { id: string }>({ rows, scope, endpoint
   const busy = disabled || processing || mutation.isPending
   const column: TableColumn<T> = {
     key: 'bulk-selection',
-    header: <input type="checkbox" aria-label={selectionLabel ?? ('Chọn tất cả trên trang để ' + action.toLowerCase())} checked={candidates.length > 0 && candidates.every(id => ids.includes(id))}
+    header: <label className="inline-flex size-11 cursor-pointer items-center justify-center rounded-lg focus-within:ring-2 focus-within:ring-brand-500"><input className="size-5 accent-brand-700" type="checkbox" aria-label={selectionLabel ?? ('Chọn tất cả trên trang để ' + action.toLowerCase())} checked={candidates.length > 0 && candidates.every(id => ids.includes(id))}
       ref={element => { if (element) element.indeterminate = ids.length > 0 && !candidates.every(id => ids.includes(id)) }}
-      disabled={busy || !candidates.length} onChange={event => select(event.target.checked ? candidates : [])} />,
-    render: row => <input type="checkbox" aria-label={rowSelectionLabel + label(row)} title={eligible(row) ? 'Chọn bản ghi trên trang hiện tại' : 'Trạng thái không cho phép thao tác hàng loạt này'}
-      disabled={busy || !eligible(row)} checked={ids.includes(row.id)} onChange={event => select(event.target.checked ? [...ids, row.id] : ids.filter(id => id !== row.id))} />,
+      disabled={busy || !candidates.length} onChange={event => select(event.target.checked ? candidates : [])} /></label>,
+    render: row => <label className="inline-flex size-11 cursor-pointer items-center justify-center rounded-lg focus-within:ring-2 focus-within:ring-brand-500"><input className="size-5 accent-brand-700" type="checkbox" aria-label={rowSelectionLabel + label(row)} title={eligible(row) ? 'Chọn bản ghi trên trang hiện tại' : 'Trạng thái không cho phép thao tác hàng loạt này'}
+      disabled={busy || !eligible(row)} checked={ids.includes(row.id)} onChange={event => select(event.target.checked ? [...ids, row.id] : ids.filter(id => id !== row.id))} /></label>,
   }
   return <div className="space-y-3">
     {allowed && <><div className="flex flex-wrap items-center gap-3" aria-label={'Thao tác hàng loạt: ' + action}>

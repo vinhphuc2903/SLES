@@ -55,3 +55,15 @@ button { cursor: pointer; }
 @media (max-width: 639px) {
   input, select, textarea { font-size: 16px; }
 }
+
+/* Teacher/Admin content follows the same containment contract as Student Portal. */
+.management-portal main { min-width: 0; overflow-wrap: anywhere; }
+.management-portal main :where(fieldset, label, .grid) { min-width: 0; }
+.management-portal main :where(input, select, textarea) { min-width: 0; max-width: 100%; }
+.management-portal main :where(a:not(.markdown-preview a)) { display: inline-flex; min-height: 44px; align-items: center; }
+.management-portal main summary { min-height: 44px; padding-block: .5rem; cursor: pointer; }
+@media (max-width: 767px) {
+  .management-portal main :where(th, td) { min-width: 8rem; }
+  .management-portal main :where(th, td):has(input[type="checkbox"]) { min-width: 4.75rem; }
+  .management-portal main :where(button) { min-height: 44px; }
+}
