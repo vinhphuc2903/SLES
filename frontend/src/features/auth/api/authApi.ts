@@ -39,3 +39,7 @@ export async function getCurrentUser() {
   const { data } = await apiClient.get<CurrentUser>('/api/auth/me')
   return data
 }
+
+export class PasswordChangedSessionError extends Error {
+  constructor() { super("Password changed; a fresh login is required.") }
+}
