@@ -340,11 +340,12 @@ SLES includes automated tests across the backend, frontend and browser layers.
 
 | Test Suite | Last Reported Passing Count | Framework |
 |---|---:|---|
-| Backend | 115 | xUnit |
-| Frontend | 184 | Vitest |
-| End-to-End | 15 | Playwright |
+| Backend | 136 | xUnit + real PostgreSQL |
+| Frontend | 201 | Vitest |
+| End-to-End | 21 | Playwright + real API/PostgreSQL |
+| Responsive | 123 | Playwright, six viewports |
 
-These are the previously verified baseline counts. The totals may increase as new features are added.
+Verified locally on 2026-11-25 for the integrated responsive candidate; backend has zero skips. Responsive results include 120 interaction cases and three screenshot cases, with 15 intentional screenshot-only skips at other widths. ESLint, TypeScript/Vite, actionlint and whitespace checks passed. These counts are not claims about hosted checks for unpublished branches. See [Phase 14C release readiness](docs/ReleaseReadiness14C.md).
 
 ### Backend Tests
 
@@ -441,7 +442,7 @@ Nginx Reverse Proxy
          PostgreSQL
 ```
 
-**Deployment status:** Staging preparation and local verification are implemented. A successful public HTTPS deployment has not yet been established by the available project reports.
+**Deployment status:** Phase 13D is on hold. Hosted CI and both public GHCR images are verified for main revision `302c098`, but that revision does not include Student/Teacher/Admin responsive changes. The candidate still needs sequential PR integration, matching hosted checks/images, authenticated SBOM review and physical-device sign-off. No deployment was performed. See [release readiness, image digests and blockers](docs/ReleaseReadiness14C.md).
 
 See [Staging Deployment Guide](docs/Deployment12B.md).
 
@@ -519,3 +520,7 @@ See [responsive audit, Before/After screenshots and verification](docs/StudentMo
 ## Teacher/Admin mobile UI
 
 See [Phase 14B responsive audit](docs/TeacherAdminResponsiveAudit.md) for Teacher/Admin layouts, voluntary password changes, six-viewport interaction coverage and Before/After screenshots.
+
+## Phase 14C integration readiness
+
+Student, Teacher and Admin responsive interaction coverage spans 320, 375, 390, 414, 768 and 1440px widths. Voluntary password changes establish a fresh session; forced changes retain the login requirement. Old refresh tokens are revoked, but existing access JWTs remain valid until expiry (15 minutes by default). See [release audit and manual device checklist](docs/ReleaseReadiness14C.md) for verified features, proposed PR order, hosted evidence and deployment prerequisites.
