@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, request } from '@playwright/test'
 import { seed, login, call, sql, workbook, preview, actor, password } from './helpers'
 let data:Awaited<ReturnType<typeof seed>>
 test.describe.configure({mode:'serial'})
@@ -298,6 +298,15 @@ test('20 Admin bulk deactivates a separate teacher while preserving linked stude
 })
 
 test('21 Voluntary password change renews the browser session and rejects the old password',async({page})=>{
+ const oldSession=await request.newContext({baseURL:process.env.SLES_E2E_API})
+ try {
+ const signedIn=await call(oldSession,'POST','/auth/login',{username:'e2e_teacher',password})
+ const headers={Authorization:'Bearer '+signedIn.accessToken}
+ // Inspect status codes only: never print credentials or token bodies on failure.
+ const wrong=await oldSession.put('/api/auth/change-password',{headers,data:{currentPassword:'Incorrect-fixture-password!',newPassword:password+'Rejected!'}})
+ expect(wrong.status()).toBe(401)
+ const short=await oldSession.put('/api/auth/change-password',{headers,data:{currentPassword:password,newPassword:'short'}})
+ expect(short.status()).toBe(400)
  await login(page,'e2e_teacher');await page.goto('/profile')
  await page.getByRole('link',{name:'Đổi mật khẩu'}).click();await expect(page).toHaveURL(/\/change-password$/)
  const updated=password+'Renewed!';let changes=0
@@ -310,4 +319,8 @@ test('21 Voluntary password change renews the browser session and rejects the ol
  await page.reload();await expect(page.getByRole('heading',{name:'Hồ sơ cá nhân'})).toBeVisible()
  const old=await page.request.post(process.env.SLES_E2E_API+'/api/auth/login',{data:{username:'e2e_teacher',password}});expect(old.status()).toBe(401)
  const fresh=await actor('e2e_teacher',updated);await fresh.dispose()
+ // Password changes revoke refresh sessions, not already-issued JWTs.
+ expect((await oldSession.get('/api/auth/me',{headers})).status()).toBe(200)
+ expect((await oldSession.post('/api/auth/refresh')).status()).toBe(401)
+ } finally {await oldSession.dispose()}
 })
