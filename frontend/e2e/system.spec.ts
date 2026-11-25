@@ -296,3 +296,18 @@ test('20 Admin bulk deactivates a separate teacher while preserving linked stude
   expect(sql(`SELECT count(*) FROM users WHERE id='${student.user.id}' AND deleted_at IS NULL`)).toBe('1')
  } finally {await teacher.dispose()}
 })
+
+test('21 Voluntary password change renews the browser session and rejects the old password',async({page})=>{
+ await login(page,'e2e_teacher');await page.goto('/profile')
+ await page.getByRole('link',{name:'Đổi mật khẩu'}).click();await expect(page).toHaveURL(/\/change-password$/)
+ const updated=password+'Renewed!';let changes=0
+ page.on('request',r=>{if(r.method()==='PUT'&&r.url().endsWith('/api/auth/change-password'))changes++})
+ await page.getByLabel('Mật khẩu hiện tại',{exact:true}).fill(password)
+ await page.getByLabel('Mật khẩu mới',{exact:true}).fill(updated)
+ await page.getByLabel('Xác nhận mật khẩu mới',{exact:true}).fill(updated)
+ await page.getByRole('button',{name:'Cập nhật mật khẩu'}).click()
+ await expect(page).toHaveURL(/\/profile$/);expect(changes).toBe(1)
+ await page.reload();await expect(page.getByRole('heading',{name:'Hồ sơ cá nhân'})).toBeVisible()
+ const old=await page.request.post(process.env.SLES_E2E_API+'/api/auth/login',{data:{username:'e2e_teacher',password}});expect(old.status()).toBe(401)
+ const fresh=await actor('e2e_teacher',updated);await fresh.dispose()
+})
