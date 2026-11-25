@@ -105,3 +105,7 @@ The Phase 14A extension adds bulk management coverage: see [BulkDeleteManagement
 ## Student responsive browser coverage
 
 The E2E workflow also runs `npm run test:responsive` after the real API suite. This separate Chromium suite uses synthetic API fixtures and six viewport sizes (320–1440px); no database is used. It covers 30 student interaction flows and one 390px screenshot capture; the screenshot-only case is intentionally skipped at the other five widths. See [Student mobile UI](StudentMobileResponsive.md) for coverage and native-device limitations.
+
+## Phase 14B Teacher/Admin coverage
+
+The same responsive runner now includes Teacher/Admin CRUD, all five bulk operations, Excel import UI, exam permissions/results, password changes and loading/error recovery at all six viewports. Screenshot-only cases run at 390px; interaction cases run at every width. No workflow or dependencies changed. The real API suite now has 21 cases: the original 20 plus voluntary password change with session restoration and old-password rejection. See [Teacher/Admin audit](TeacherAdminResponsiveAudit.md) for current local results and review captures. Hosted Actions verification requires a separately authorized push.

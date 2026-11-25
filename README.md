@@ -515,3 +515,7 @@ See [Phase 13C container images, scans, SBOM and GHCR](docs/ContainerRegistry13C
 ## Student mobile UI
 
 See [responsive audit, Before/After screenshots and verification](docs/StudentMobileResponsive.md) for the six-viewport Student Portal review and `npm run test:responsive`.
+
+## Teacher/Admin mobile UI
+
+See [Phase 14B responsive audit](docs/TeacherAdminResponsiveAudit.md) for Teacher/Admin layouts, voluntary password changes, six-viewport interaction coverage and Before/After screenshots.

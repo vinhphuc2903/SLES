@@ -80,3 +80,7 @@ The responsive runner starts its own loopback Vite server on port 5187, rejects 
 - Existing functional limitation: `/change-password` redirects non-forced users back to `/profile`, although profile offers a change-password link. This pre-existing rule was preserved to honor the no-business-logic-change requirement. The tested password flow uses `mustChangePassword=true`.
 - Loading/empty/error coverage uses shared components and the subject list; it is not an exhaustive combination of every network state on every route.
 - No GitHub-hosted run, push or deployment was performed.
+
+### Phase 14B follow-up
+
+The voluntary password-change redirect noted above is resolved by [Teacher/Admin responsive work](TeacherAdminResponsiveAudit.md). Forced password changes retain their login requirement; voluntary changes establish a fresh session through the existing login endpoint. The dated Phase 14A results above remain historical.
