@@ -114,6 +114,7 @@ builder.Services.AddAuthorization(options =>
 // ==========================================
 
 builder.Services.AddScoped<SLES.Infrastructure.Classrooms.ClassroomService>();
+builder.Services.AddScoped<SLES.Infrastructure.Classrooms.ClassroomExamService>();
 builder.Services.AddScoped<SLES.Infrastructure.Classrooms.StudentImportService>();
 builder.Services.AddSingleton<SLES.Infrastructure.Classrooms.StudentImportStore>();
 builder.Services.AddSingleton<SLES.Infrastructure.Classrooms.StudentExcelReader>();
