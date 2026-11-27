@@ -89,6 +89,7 @@ public sealed class UserManagementService(SlesDbContext dbContext, IPasswordHash
         if (user is null) return UserManagementResult<ManagedUserResponse>.Fail(UserManagementFailure.NotFound);
         if (string.IsNullOrWhiteSpace(request.FullName)) return UserManagementResult<ManagedUserResponse>.Fail(UserManagementFailure.InvalidRequest);
         if (!await dbContext.Grades.AnyAsync(x => x.Id == request.GradeId && x.IsActive, cancellationToken)) return UserManagementResult<ManagedUserResponse>.Fail(UserManagementFailure.InvalidGrade);
+        if (user.GradeId != request.GradeId && await dbContext.ClassroomStudents.AnyAsync(x => x.StudentId == studentId && x.RemovedAt == null, cancellationToken)) return UserManagementResult<ManagedUserResponse>.Fail(UserManagementFailure.InvalidRequest);
         ApplyProfile(user, request.FullName, request.Email, request.Phone);
         user.GradeId = request.GradeId;
         await dbContext.SaveChangesAsync(cancellationToken);
@@ -115,10 +116,16 @@ public sealed class UserManagementService(SlesDbContext dbContext, IPasswordHash
         if (!string.IsNullOrWhiteSpace(query.Search)) users = users.Where(x => x.Username.Contains(query.Search) || x.FullName.Contains(query.Search));
         if (query.IsActive.HasValue) users = users.Where(x => x.IsActive == query.IsActive.Value);
         if (query.GradeId.HasValue) users = users.Where(x => x.GradeId == query.GradeId.Value);
+        if (query.ClassroomId.HasValue || query.AcademicYearId.HasValue || query.Unassigned) {
+            var memberships = dbContext.ClassroomStudents.Where(e => e.RemovedAt == null);
+            if (query.AcademicYearId.HasValue) memberships = memberships.Where(e => e.AcademicYearId == query.AcademicYearId);
+            if (query.ClassroomId.HasValue && !query.Unassigned) memberships = memberships.Where(e => e.ClassroomId == query.ClassroomId);
+            users = query.Unassigned ? users.Where(u => !memberships.Any(e => e.StudentId == u.Id)) : users.Where(u => memberships.Any(e => e.StudentId == u.Id));
+        }
         var total = await users.CountAsync(cancellationToken);
         users = query.SortDescending ? users.OrderByDescending(x => x.CreatedAt) : users.OrderBy(x => x.CreatedAt);
         var items = await users.Skip((query.Page - 1) * query.PageSize).Take(query.PageSize)
-            .Select(x => new ManagedUserResponse(x.Id, x.Username, x.FullName, x.Role.Code, x.GradeId, x.Email, x.Phone, x.IsActive, x.MustChangePassword, x.CreatedAt)).ToListAsync(cancellationToken);
+            .Select(x => new ManagedUserResponse(x.Id, x.Username, x.FullName, x.Role.Code, x.GradeId, x.Email, x.Phone, x.IsActive, x.MustChangePassword, x.CreatedAt) { CurrentClassrooms = dbContext.ClassroomStudents.Where(e => e.StudentId == x.Id && e.RemovedAt == null).Select(e => new StudentClassroomSummary(e.ClassroomId, e.Classroom.Name, e.Classroom.AcademicYear.Name)).ToList() }).ToListAsync(cancellationToken);
         return UserManagementResult<PagedResult<ManagedUserResponse>>.Success(new PagedResult<ManagedUserResponse>(items, query.Page, query.PageSize, total));
     }
 
