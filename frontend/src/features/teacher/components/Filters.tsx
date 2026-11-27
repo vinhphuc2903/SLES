@@ -1,3 +1,4 @@
+import { ClassroomFilterFields } from '@/features/classrooms/StudentExtras'
 import { Button } from '@/components/ui/Button'
 import { useGrades, useSubjects } from '../hooks/queries'
 import type { Filters as Params } from '../types/contracts'
@@ -9,6 +10,7 @@ export function Filters({ chapters = false, params, onFilter }: { chapters?: boo
     <select aria-label="Lọc khối lớp" name="gradeId" defaultValue={params.gradeId ?? ''} className={selectClass}><option value="">Tất cả khối lớp</option>{grades.data?.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select>
     {chapters ? <><SubjectFilter selected={params.subjectId} /><select aria-label="Lọc trạng thái" name="status" defaultValue={params.status ?? ''} className={selectClass}><option value="">Tất cả trạng thái</option><option value="Draft">Bản nháp</option><option value="Published">Đã xuất bản</option><option value="Archived">Đã lưu trữ</option></select></> :
       <select aria-label="Lọc trạng thái" name="isActive" defaultValue={params.isActive === undefined ? '' : String(params.isActive)} className={selectClass}><option value="">Tất cả trạng thái</option><option value="true">Đang hoạt động</option><option value="false">Ngừng hoạt động</option></select>}
+    {!chapters&&<ClassroomFilterFields classroomId={params.classroomId} academicYearId={params.academicYearId} unassigned={params.unassigned}/>}
     <Button type="submit" variant="secondary">Áp dụng</Button>
     {grades.isError && <button type="button" onClick={() => void grades.refetch()}>Thử tải lại khối lớp</button>}
   </form>

@@ -8,6 +8,10 @@ import { AppLayout } from '@/components/layout/AppLayout'
 import { dashboardPaths } from '@/components/layout/navigation'
 import { LoadingScreen } from '@/components/feedback/LoadingScreen'
 
+const AcademicYearsPage = lazy(() => import('@/features/classrooms/Years').then(m => ({default:m.AcademicYearsPage})))
+const ClassroomsPage = lazy(() => import('@/features/classrooms/Classrooms').then(m => ({default:m.ClassroomsPage})))
+const ClassroomCreatePage = lazy(() => import('@/features/classrooms/Classrooms').then(m => ({default:m.ClassroomCreatePage})))
+const ClassroomDetailPage = lazy(() => import('@/features/classrooms/Classrooms').then(m => ({default:m.ClassroomDetailPage})))
 const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage').then((module) => ({ default: module.LoginPage })))
 const ChangePasswordPage = lazy(() => import('@/features/auth/pages/ChangePasswordPage').then((module) => ({ default: module.ChangePasswordPage })))
 const AdminDashboard = lazy(() => import('@/features/admin/pages/AdminDashboard').then((module) => ({ default: module.AdminDashboard })))
@@ -64,7 +68,7 @@ export function AppRouter() {
         <Route path="/" element={<RoleHome />} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route element={<RoleRoute roles={['ADMIN']} />}>
-          <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/admin" element={<AdminDashboard />} /><Route path="/admin/academic-years" element={<AcademicYearsPage/>}/><Route path="/admin/classrooms" element={<ClassroomsPage/>}/><Route path="/admin/classrooms/:id" element={<ClassroomDetailPage/>}/>
           <Route path="/admin/teachers" element={<TeachersPage />} />
           <Route path="/admin/teachers/new" element={<TeacherCreatePage />} />
           <Route path="/admin/teachers/:id" element={<TeacherDetailPage />} />
@@ -73,7 +77,7 @@ export function AppRouter() {
           <Route path="/admin/subjects/:id" element={<SubjectDetailPage />} />
         </Route>
         <Route element={<RoleRoute roles={['TEACHER']} />}>
-          <Route path="/teacher" element={<TeacherDashboard />} />
+          <Route path="/teacher" element={<TeacherDashboard />} /><Route path="/teacher/classrooms" element={<ClassroomsPage/>}/><Route path="/teacher/classrooms/new" element={<ClassroomCreatePage/>}/><Route path="/teacher/classrooms/:id" element={<ClassroomDetailPage/>}/>
           <Route path="/teacher/students" element={<StudentsPage />} />
           <Route path="/teacher/students/new" element={<StudentCreatePage />} />
           <Route path="/teacher/students/:id" element={<StudentDetailPage />} />

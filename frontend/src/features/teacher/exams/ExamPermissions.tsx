@@ -1,3 +1,4 @@
+import { ClassroomExam } from '@/features/classrooms/ClassroomExam'
 import { useState } from 'react'
 import { useParams } from 'react-router'
 import { toast } from 'sonner'
@@ -22,7 +23,7 @@ export function ExamPermissionsPage(){
  const {examId=''}=useParams(),exam=useExam(examId),[page,setPage]=useState(1),q=usePermissions(examId,page)
  return <div className="space-y-6"><PageHeader title={'Quyền tham gia: '+(exam.data?.name??'Bài kiểm tra')}/><ExamLinks id={examId}/>
  {exam.isPending?<ListSkeleton/>:exam.isError?<PermissionQueryError error={exam.error} retry={()=>void exam.refetch()}/>:exam.data.status==='Closed'||exam.data.status==='Cancelled'?<p>Bài kiểm tra đã đóng/hủy, không thể cấp thêm quyền.</p>:<EligibleStudents examId={examId} chapterId={exam.data.chapterId}/>}
- <Card title="Danh sách quyền">{q.isPending?<ListSkeleton/>:q.isError?<PermissionQueryError error={q.error} retry={()=>void q.refetch()}/>:<><DataTable emptyTitle="Chưa có quyền tham gia" emptyDescription="Cấp quyền cho học sinh đủ điều kiện để họ tham gia bài kiểm tra." rows={q.data.items} getRowKey={r=>r.studentId} columns={[
+ <ClassroomExam examId={examId}/><Card title="Danh sách quyền">{q.isPending?<ListSkeleton/>:q.isError?<PermissionQueryError error={q.error} retry={()=>void q.refetch()}/>:<><DataTable emptyTitle="Chưa có quyền tham gia" emptyDescription="Cấp quyền cho học sinh đủ điều kiện để họ tham gia bài kiểm tra." rows={q.data.items} getRowKey={r=>r.studentId} columns={[
  {key:'name',header:'Học sinh',render:r=><>{r.fullName}<p>{r.username}</p></>},{key:'grade',header:'Khối lớp',render:r=>r.gradeName??'—'},{key:'status',header:'Quyền',render:r=><Status value={r.status}/>},{key:'date',header:'Cấp lúc',render:r=>localDate(r.grantedAt)},{key:'attempt',header:'Bài làm',render:r=>r.attemptStatus?<Status value={r.attemptStatus}/>:r.hasAttempt?'Đã bắt đầu':'Chưa bắt đầu'},
  {key:'action',header:'Thao tác',render:r=>r.status==='Granted'?<ConfirmAction resource="exams" label="Thu hồi quyền" disabled={r.hasAttempt} destructive description={'Thu hồi quyền của '+r.fullName+'. Không xóa lịch sử; không thể thu hồi sau khi đã bắt đầu bài làm.'} run={()=>examApi.revoke(examId,r.studentId)}/>:null}
  ]}/><Pagination page={page} pageSize={20} totalCount={q.data.totalCount} onPageChange={setPage}/></>}</Card></div>

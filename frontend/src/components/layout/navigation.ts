@@ -9,12 +9,15 @@ export const dashboardPaths: Record<UserRole, string> = { ADMIN: '/admin', TEACH
 export const navigation: Record<UserRole, NavItem[]> = {
   ADMIN: [
     { label: 'Tổng quan', to: '/admin', icon: LayoutDashboard },
+    { label: 'Năm học', to: '/admin/academic-years', icon: GraduationCap },
+    { label: 'Tổng quan lớp học', to: '/admin/classrooms', icon: Users },
     { label: 'Quản lý giáo viên', to: '/admin/teachers', icon: Users },
     { label: 'Quản lý môn học', to: '/admin/subjects', icon: Library },
     { label: 'Hồ sơ cá nhân', to: '/profile', icon: UserRound },
   ],
   TEACHER: [
     { label: 'Tổng quan', to: '/teacher', icon: LayoutDashboard },
+    { label: 'Quản lý lớp học', to: '/teacher/classrooms', icon: GraduationCap },
     { label: 'Quản lý học sinh', to: '/teacher/students', icon: Users },
     { label: 'Quản lý chương', to: '/teacher/chapters', icon: BookOpenText },
     { label: 'Ngân hàng câu hỏi', to: '/teacher/questions', icon: Library },
