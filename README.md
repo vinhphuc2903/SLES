@@ -272,7 +272,7 @@ Create an isolated development database and apply the schema provided in:
 
 `database/SLES_Database_v1_2.sql`
 
-Apply the required migrations for the current application version.
+Apply `001_question_difficulty_up.sql` and `002_classrooms_up.sql` for the current application version. Follow [database setup and non-destructive rollback](database/README.md); existing databases must not rerun the base schema.
 
 Configure the development connection string using local configuration, environment variables, or .NET user secrets.
 
@@ -340,12 +340,12 @@ SLES includes automated tests across the backend, frontend and browser layers.
 
 | Test Suite | Last Reported Passing Count | Framework |
 |---|---:|---|
-| Backend | 136 | xUnit + real PostgreSQL |
-| Frontend | 201 | Vitest |
-| End-to-End | 21 | Playwright + real API/PostgreSQL |
-| Responsive | 123 | Playwright, six viewports |
+| Backend | 153 | xUnit + real PostgreSQL |
+| Frontend | 212 | Vitest |
+| End-to-End | 30 | Playwright + real API/PostgreSQL |
+| Responsive | 141 | Playwright, six viewports |
 
-Verified locally on 2026-11-25 for the integrated responsive candidate; backend has zero skips. Responsive results include 120 interaction cases and three screenshot cases, with 15 intentional screenshot-only skips at other widths. ESLint, TypeScript/Vite, actionlint and whitespace checks passed. These counts are not claims about hosted checks for unpublished branches. See [Phase 14C release readiness](docs/ReleaseReadiness14C.md).
+Verified locally on 2026-11-27 for Phase 14D on the stacked responsive candidate; backend has zero skips. Responsive results include 138 interaction cases and three screenshot cases, with 15 intentional screenshot-only skips at other widths. ESLint, TypeScript/Vite, .NET Release, actionlint, Docker image builds/isolated Compose smoke and whitespace checks passed. These are local results, not hosted checks for unpublished branches. See [Phase 14D classroom management](docs/ClassroomManagement14D.md) and [Phase 14C release readiness](docs/ReleaseReadiness14C.md).
 
 ### Backend Tests
 
@@ -524,3 +524,15 @@ See [Phase 14B responsive audit](docs/TeacherAdminResponsiveAudit.md) for Teache
 ## Phase 14C integration readiness
 
 Student, Teacher and Admin responsive interaction coverage spans 320, 375, 390, 414, 768 and 1440px widths. Voluntary password changes establish a fresh session; forced changes retain the login requirement. Old refresh tokens are revoked, but existing access JWTs remain valid until expiry (15 minutes by default). See [release audit and manual device checklist](docs/ReleaseReadiness14C.md) for verified features, proposed PR order, hosted evidence and deployment prerequisites.
+
+
+## Phase 14D classroom management
+
+Admin manages academic years and views classrooms. Teachers manage owned classrooms, enrollment history, atomic transfers, bulk assignment/archive and Excel student creation with preview and one-time temporary passwords. Student lists support classroom/year/unassigned filters; students can view their own classroom metadata. Exam access can be granted to a snapshot of classroom members without changing attempts, results or deadlines.
+
+- [Classroom rules, ERD, APIs, authorization, screenshots and verification](docs/ClassroomManagement14D.md)
+- [Student Excel import and password handling](docs/StudentExcelImport.md)
+- [Student XLSX template](docs/templates/SLES_Student_Import_Template.xlsx)
+- [Database migration and rollback](database/README.md)
+
+This feature is on `feature/classroom-management`, stacked on the unmerged Phase 14C candidate. It has not been pushed or deployed; the earlier release/integration blockers still apply. Physical-device testing and matching hosted CI/GHCR verification remain required before deployment.
