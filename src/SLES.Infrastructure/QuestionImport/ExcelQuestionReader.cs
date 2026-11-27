@@ -61,9 +61,9 @@ public sealed class ExcelQuestionReader
         if (rows.Count == 0) throw new InvalidDataException("Questions không có dòng dữ liệu.");
         return rows.ToArray();
     }
-    private static void CheckPackage(byte[] bytes)
+    public static void CheckPackage(byte[] bytes, int maxBytes = MaxBytes)
     {
-        if (bytes.Length == 0 || bytes.Length > MaxBytes) throw new InvalidDataException("File phải từ 1 byte đến 4 MiB.");
+        if (bytes.Length == 0 || bytes.Length > maxBytes) throw new InvalidDataException("File phải từ 1 byte đến 4 MiB.");
         using var zip = new ZipArchive(new MemoryStream(bytes, false), ZipArchiveMode.Read);
         if (zip.Entries.Count > 128 || zip.Entries.Sum(e => e.Length) > 20 * 1024 * 1024) throw new InvalidDataException("Workbook vượt giới hạn giải nén.");
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);

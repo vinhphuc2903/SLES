@@ -114,6 +114,9 @@ builder.Services.AddAuthorization(options =>
 // ==========================================
 
 builder.Services.AddScoped<SLES.Infrastructure.Classrooms.ClassroomService>();
+builder.Services.AddScoped<SLES.Infrastructure.Classrooms.StudentImportService>();
+builder.Services.AddSingleton<SLES.Infrastructure.Classrooms.StudentImportStore>();
+builder.Services.AddSingleton<SLES.Infrastructure.Classrooms.StudentExcelReader>();
 builder.Services.AddControllers().AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOpenApi();
 
