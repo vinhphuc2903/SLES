@@ -2,7 +2,8 @@
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
-required = {'Migration_rollback_bulk_concurrency_and_blueprint_work_on_real_schema',
+required = {'Classroom_migration_enrollment_concurrency_import_and_rollback_preserve_history',
+            'Migration_rollback_bulk_concurrency_and_blueprint_work_on_real_schema',
             'Authenticated_permissions_and_student_queries_work_on_Postgres',
             'Bulk_operations_preserve_relations_and_rollback_on_Postgres'}
 passed = set()

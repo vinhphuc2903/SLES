@@ -48,6 +48,7 @@ public sealed class ExamPermissionsPostgresTests
             var root = new DirectoryInfo(AppContext.BaseDirectory);
             while (root is not null && !File.Exists(Path.Combine(root.FullName, "SLES.slnx"))) root = root.Parent;
             await new NpgsqlCommand(await File.ReadAllTextAsync(Path.Combine(root!.FullName, "database/SLES_Database_v1_2.sql")), connection).ExecuteNonQueryAsync();
+            await new NpgsqlCommand(await File.ReadAllTextAsync(Path.Combine(root!.FullName, "database/002_classrooms_up.sql")), connection).ExecuteNonQueryAsync();
             var jwt = new JwtOptions { Issuer = "permissions-test", Audience = "permissions-test", SigningKey = new string('x', 64) };
             var builder = WebApplication.CreateBuilder();
             builder.WebHost.UseKestrel().UseUrls("http://127.0.0.1:0");

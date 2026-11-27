@@ -30,7 +30,7 @@ with tempfile.TemporaryDirectory(prefix='sles-e2e-') as temp:
     created = False
     try:
         command(['createdb', name]); created = True
-        for file in ['database/SLES_Database_v1_2.sql', 'database/001_question_difficulty_up.sql']:
+        for file in ['database/SLES_Database_v1_2.sql', 'database/001_question_difficulty_up.sql', 'database/002_classrooms_up.sql']:
             command(['psql', '-v', 'ON_ERROR_STOP=1', '-f', str(root/file)], stdout=subprocess.DEVNULL)
         command(['dotnet', 'build', str(root/'SLES.slnx'), '--no-restore'], stdout=subprocess.DEVNULL)
         api_port, fe_port = port(), port()

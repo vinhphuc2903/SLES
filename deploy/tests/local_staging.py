@@ -18,7 +18,7 @@ with tempfile.TemporaryDirectory(prefix='sles-staging-verify-') as tmp:
   app_password=secrets.token_hex(32)
   password_file=Path(tmp)/'app-password';password_file.write_text(app_password);os.chmod(password_file,0o600)
   # Run the actual init script; only translate container mount paths for this host test.
-  init=(root/'deploy/postgres/init.sh').read_text().replace('/run/secrets/app_db_password',str(password_file)).replace('/opt/sles/schema.sql',str(root/'database/SLES_Database_v1_2.sql')).replace('/opt/sles/difficulty.sql',str(root/'database/001_question_difficulty_up.sql'))
+  init=(root/'deploy/postgres/init.sh').read_text().replace('/run/secrets/app_db_password',str(password_file)).replace('/opt/sles/schema.sql',str(root/'database/SLES_Database_v1_2.sql')).replace('/opt/sles/difficulty.sql',str(root/'database/001_question_difficulty_up.sql')).replace('/opt/sles/classrooms.sql',str(root/'database/002_classrooms_up.sql'))
   init_file=Path(tmp)/'init.sh';init_file.write_text(init)
   role_created=True
   subprocess.run(['bash',str(init_file)],env=env|{'POSTGRES_USER':env.get('PGUSER',env['USER']),'POSTGRES_DB':name,'SLES_APP_USER':role},check=True,stdout=subprocess.DEVNULL)

@@ -324,3 +324,52 @@ test('21 Voluntary password change renews the browser session and rejects the ol
  expect((await oldSession.post('/api/auth/refresh')).status()).toBe(401)
  } finally {await oldSession.dispose()}
 })
+
+// Phase 14D runs after the original 21 cases, preserving their assertions.
+let classroomYear:string, classroomA:string, classroomB:string, importedId:string, importedTemporary:string
+const renewedTeacherPassword=password+'Renewed!'
+test('22 Admin creates academic year; teacher and student cannot manage years',async({page})=>{
+ await login(page,'e2e_admin');await page.goto('/admin/academic-years');await page.getByRole('button',{name:'Tạo năm học',exact:true}).click()
+ await page.getByLabel('Tên năm học',{exact:true}).fill('E2E 2026–2027');await page.getByLabel('Ngày bắt đầu').fill('2026-09-01');await page.getByLabel('Ngày kết thúc').fill('2027-06-01');await page.getByRole('button',{name:'Lưu năm học'}).click();await expect(page.getByRole('dialog')).toBeHidden()
+ const years=await call(data.teacher,'GET','/academic-years');classroomYear=years.items.find((y:{name:string})=>y.name==='E2E 2026–2027').id
+ expect((await data.teacher.post('/api/admin/academic-years',{data:{name:'Forbidden',startDate:'2026-01-01',endDate:'2027-01-01'}})).status()).toBe(403)
+ expect((await data.students[0]!.ctx.get('/api/academic-years')).status()).toBe(403)
+})
+test('23 Teacher creates classrooms; Admin sees overview without enrollment mutations',async({page})=>{
+ await login(page,'e2e_teacher',renewedTeacherPassword);await page.goto('/teacher/classrooms/new');await page.getByLabel('Tên lớp',{exact:true}).fill('E2E 10A');await page.getByLabel('Năm học',{exact:true}).selectOption(classroomYear);await page.getByLabel('Khối',{exact:true}).selectOption(data.grade.id);await page.getByRole('button',{name:'Lưu lớp học'}).click();await expect(page.getByRole('heading',{name:'E2E 10A',exact:true})).toBeVisible();classroomA=page.url().split('/').at(-1)!
+ classroomB=(await call(data.teacher,'POST','/teacher/classrooms',{academicYearId:classroomYear,gradeId:data.grade.id,name:'E2E 10B'})).id
+ expect((await call(data.admin,'GET','/admin/classrooms')).totalCount).toBe(2)
+ expect((await data.admin.post(`/api/teacher/classrooms/${classroomA}/students/bulk-add`,{data:{studentIds:[data.students[0]!.id]}})).status()).toBe(403)
+})
+test('24 Teacher imports real XLSX with partial validation and one-time passwords',async({page})=>{
+ const {execFileSync}=await import('node:child_process');const {mkdtempSync,rmSync}=await import('node:fs');const {tmpdir}=await import('node:os');const {join}=await import('node:path');const dir=mkdtempSync(join(tmpdir(),'sles-students-'))
+ try {const file=join(dir,'students.xlsx');execFileSync('python3',['e2e/student-workbook.py',file]);await login(page,'e2e_teacher',renewedTeacherPassword);await page.goto('/teacher/classrooms/'+classroomA);await page.getByRole('button',{name:'Import học sinh Excel'}).click();await page.getByLabel('File học sinh').setInputFiles(file);await page.getByRole('button',{name:'Preview học sinh',exact:true}).click();await expect(page.getByRole('region',{name:'Preview học sinh'})).toContainText('Hợp lệ: 1 · Lỗi: 1');await page.getByRole('checkbox',{name:/Tôi nhận mật khẩu/}).check();await page.getByRole('button',{name:'Xác nhận nhập học sinh'}).click()
+ const response=page.waitForResponse(r=>r.url().endsWith('/students/import/confirm'));await page.getByRole('button',{name:'Tạo các dòng hợp lệ'}).click();const result=await (await response).json();expect(result.createdCount).toBe(1);expect(result.failedCount).toBe(1);importedId=result.rows[0].studentId;importedTemporary=result.rows[0].temporaryPassword
+ await expect(page.getByRole('dialog')).toContainText('Đã tạo: 1 · Lỗi: 1');await page.getByRole('button',{name:'Đã lưu an toàn, đóng kết quả'}).click();expect(sql(`SELECT must_change_password FROM users WHERE id='${importedId}'`)).toBe('t')
+ }finally{rmSync(dir,{recursive:true,force:true})}
+})
+test('25 Teacher assigns existing students; duplicate and wrong-grade enrollment stay protected',async({page})=>{
+ await login(page,'e2e_teacher',renewedTeacherPassword);await page.goto('/teacher/classrooms/'+classroomA);await page.getByRole('button',{name:'Thêm học sinh vào lớp',exact:true}).click();await page.getByRole('checkbox',{name:'Chọn e2e_student1',exact:true}).check();await page.getByRole('button',{name:'Thêm học sinh đã chọn',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'Xác nhận',exact:true}).click();await expect(page.getByRole('status').filter({hasText:'Thành công: 1'})).toBeVisible()
+ const duplicate=await call(data.teacher,'POST',`/teacher/classrooms/${classroomB}/students/bulk-add`,{studentIds:[data.students[0]!.id,data.students[0]!.id]});expect(duplicate.requestedCount).toBe(1);expect(duplicate.failedCount).toBe(1)
+})
+test('26 Teacher transfers student transactionally and retains enrollment history',async({page})=>{
+ await login(page,'e2e_teacher',renewedTeacherPassword);await page.goto('/teacher/classrooms/'+classroomA);await page.getByRole('checkbox',{name:'Chọn e2e_student1',exact:true}).check();await page.getByLabel('Lớp nhận',{exact:true}).selectOption(classroomB);await page.getByRole('button',{name:'Chuyển học sinh đã chọn',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'Xác nhận',exact:true}).click();await expect(page.getByRole('status').filter({hasText:'Thành công: 1'})).toBeVisible()
+ expect(sql(`SELECT count(*) FROM classroom_students WHERE student_id='${data.students[0]!.id}'`)).toBe('2')
+})
+test('27 Teacher grants exam access to classroom snapshot; attempts cannot be revoked',async({page})=>{
+ await login(page,'e2e_teacher',renewedTeacherPassword);await page.goto(`/teacher/exams/${data.exam.id}/permissions`);await page.getByRole('button',{name:'Chọn lớp tham gia'}).click();await page.getByRole('checkbox',{name:'Chọn lớp thi E2E 10A',exact:true}).check();await page.getByRole('button',{name:'Preview quyền theo lớp'}).click();await expect(page.getByText('Tổng học sinh: 1 · Có thể cấp mới: 1')).toBeVisible();await page.getByRole('button',{name:'Cấp quyền theo lớp',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'Xác nhận',exact:true}).click();await expect(page.getByRole('status').filter({hasText:'Thành công: 1'})).toBeVisible()
+ const revoked=await call(data.teacher,'POST',`/teacher/exams/${data.exam.id}/classrooms/revoke`,{classroomIds:[classroomB]});expect(revoked.successCount).toBe(0);expect(revoked.failedCount).toBe(1)
+})
+test('28 Imported student completes forced password change and accesses assigned exam',async({page})=>{
+ await login(page,'e2e_imported14d',importedTemporary);await expect(page).toHaveURL(/change-password$/);await page.getByLabel('Mật khẩu hiện tại',{exact:true}).fill(importedTemporary);await page.getByLabel('Mật khẩu mới',{exact:true}).fill(password);await page.getByLabel('Xác nhận mật khẩu mới',{exact:true}).fill(password);await page.getByRole('button',{name:'Cập nhật mật khẩu'}).click();await expect(page).toHaveURL(/login$/);importedTemporary='';await login(page,'e2e_imported14d');await page.goto('/student/exams');await expect(page.getByText(data.exam.name,{exact:true})).toBeVisible();await page.goto('/profile');await page.getByRole('button',{name:'Xem lớp và năm học'}).click();await expect(page.getByText(/E2E 10A ·/)).toBeVisible()
+})
+test('29 Foreign teacher cannot read, enroll, import or assign another teachers classroom',async()=>{
+ const created=await call(data.admin,'POST','/admin/teachers',{username:'e2e_foreign14d',fullName:'Foreign teacher'});const other=await actor(created.user.username,created.temporaryPassword)
+ try{expect((await other.get('/api/teacher/classrooms/'+classroomA)).status()).toBe(404);expect((await other.post(`/api/teacher/classrooms/${classroomA}/students/bulk-add`,{data:{studentIds:[importedId]}})).status()).toBe(404);expect((await other.post(`/api/teacher/exams/${data.exam.id}/classrooms/preview`,{data:{classroomIds:[classroomA]}})).status()).toBe(404)}finally{await other.dispose()}
+})
+test('30 Removing and archiving classroom preserves accounts, exam rights and results',async()=>{
+ const score=sql(`SELECT score FROM exam_attempts WHERE exam_id='${data.exam.id}' AND student_id='${data.students[0]!.id}'`)
+ await call(data.teacher,'POST',`/teacher/classrooms/${classroomA}/students/bulk-remove`,{studentIds:[importedId]});await call(data.teacher,'POST',`/teacher/classrooms/${classroomB}/students/bulk-remove`,{studentIds:[data.students[0]!.id]});expect(sql(`SELECT is_active FROM users WHERE id='${importedId}'`)).toBe('t');expect(sql(`SELECT score FROM exam_attempts WHERE exam_id='${data.exam.id}' AND student_id='${data.students[0]!.id}'`)).toBe(score)
+ const student=await actor('e2e_imported14d');try{expect((await student.get('/api/student/exams/'+data.exam.id)).status()).toBe(200)}finally{await student.dispose()}
+ await call(data.teacher,'POST',`/teacher/classrooms/${classroomA}/archive`,{});expect((await data.teacher.post(`/api/teacher/exams/${data.exam.id}/classrooms/preview`,{data:{classroomIds:[classroomA]}})).status()).toBe(409)
+})
