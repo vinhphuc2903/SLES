@@ -14,6 +14,10 @@ public class SlesDbContext : DbContext
     {
     }
 
+    public DbSet<AcademicYear> AcademicYears => Set<AcademicYear>();
+    public DbSet<Classroom> Classrooms => Set<Classroom>();
+    public DbSet<ClassroomStudent> ClassroomStudents => Set<ClassroomStudent>();
+
     public DbSet<Role> Roles => Set<Role>();
     public DbSet<Grade> Grades => Set<Grade>();
     public DbSet<Subject> Subjects => Set<Subject>();
@@ -73,6 +77,25 @@ public class SlesDbContext : DbContext
         modelBuilder.Entity<ExamAttemptOption>(e => { e.ToTable("exam_attempt_options"); e.Property(x => x.Label).HasMaxLength(1).IsFixedLength(); e.HasIndex(x => new { x.ExamAttemptQuestionId, x.Label }).IsUnique(); e.HasIndex(x => new { x.ExamAttemptQuestionId, x.DisplayOrder }).IsUnique(); e.HasIndex(x => new { x.Id, x.ExamAttemptQuestionId }).IsUnique(); });
         modelBuilder.Entity<ExamAnswer>(e => { e.ToTable("exam_answers"); e.HasOne<ExamAttemptOption>().WithMany().HasForeignKey(x => new { x.SelectedOptionId, x.ExamAttemptQuestionId }).HasPrincipalKey(x => new { x.Id, x.ExamAttemptQuestionId }).OnDelete(DeleteBehavior.Restrict); });
         modelBuilder.Entity<AuditLog>(e => { e.ToTable("audit_logs"); if (Database.IsNpgsql()) e.Property(x => x.IpAddress).HasConversion(v => v == null ? null : System.Net.IPAddress.Parse(v), v => v == null ? null : v.ToString()).HasColumnType("inet"); e.Property(x => x.Action).HasMaxLength(100); e.Property(x => x.EntityType).HasMaxLength(100); e.Property(x => x.OldValues).HasColumnType("jsonb"); e.Property(x => x.NewValues).HasColumnType("jsonb"); });
+
+        modelBuilder.Entity<AcademicYear>(e => {
+            e.ToTable("academic_years"); e.Property(x => x.Name).HasMaxLength(100); e.Property(x => x.Status).HasMaxLength(16);
+            e.HasIndex(x => x.Name).IsUnique();
+        });
+        modelBuilder.Entity<Classroom>(e => {
+            e.ToTable("classrooms"); e.Property(x => x.Name).HasMaxLength(100); e.Property(x => x.Description).HasMaxLength(2000); e.Property(x => x.Status).HasMaxLength(16);
+            e.HasAlternateKey(x => new { x.Id, x.TeacherId, x.AcademicYearId });
+            e.HasIndex(x => new { x.TeacherId, x.AcademicYearId, x.GradeId, x.Name }).IsUnique();
+            e.HasOne(x => x.AcademicYear).WithMany().HasForeignKey(x => x.AcademicYearId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Grade).WithMany().HasForeignKey(x => x.GradeId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.TeacherId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<ClassroomStudent>(e => {
+            e.ToTable("classroom_students");
+            e.HasOne(x => x.Classroom).WithMany(x => x.Enrollments).HasForeignKey(x => new { x.ClassroomId, x.TeacherId, x.AcademicYearId }).HasPrincipalKey(x => new { x.Id, x.TeacherId, x.AcademicYearId }).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Student).WithMany().HasForeignKey(x => x.StudentId).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => new { x.StudentId, x.TeacherId, x.AcademicYearId }).IsUnique().HasFilter("removed_at IS NULL");
+        });
 
         // The existing PostgreSQL schema uses snake_case identifiers. Keeping this
         // convention here avoids repeating HasColumnName for every property.
