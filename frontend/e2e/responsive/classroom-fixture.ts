@@ -1,8 +1,9 @@
 import type {Page} from '@playwright/test'
 import {mockManagement,managementLong} from './management-fixture'
-export async function classroomFixture(page:Page,role:'ADMIN'|'TEACHER'){
- const base=await mockManagement(page,role)
- const state={years:[{id:'year',name:'2026–2027',startDate:'2026-09-01',endDate:'2027-06-01',status:'Active'}],rooms:[{id:'room',teacherId:'actor',academicYearId:'year',academicYearName:'2026–2027',gradeId:'grade',gradeName:'Khối 10',name:'10A '+managementLong,description:'Mô tả '+managementLong,status:'Active',studentCount:1},{id:'target',teacherId:'actor',academicYearId:'year',academicYearName:'2026–2027',gradeId:'grade',gradeName:'Khối 10',name:'10B',description:'',status:'Active',studentCount:0}],members:[{studentId:'student-1',username:'student-1',fullName:'Tên '+managementLong,enrolledAt:'2026-11-26T00:00:00Z',removedAt:null}],calls:[] as {path:string;method:string;body:Record<string,unknown>}[]}
+export async function classroomFixture(page:Page,role:'ADMIN'|'TEACHER',readable=false){
+ const label=readable?'Nguyễn Minh Anh':managementLong
+ const base=await mockManagement(page,role,readable)
+ const state={years:[{id:'year',name:'2026–2027',startDate:'2026-09-01',endDate:'2027-06-01',status:'Active'}],rooms:[{id:'room',teacherId:'actor',academicYearId:'year',academicYearName:'2026–2027',gradeId:'grade',gradeName:'Khối 10',name:readable?'10A1': '10A '+managementLong,description:'Mô tả '+label,status:'Active',studentCount:1},{id:'target',teacherId:'actor',academicYearId:'year',academicYearName:'2026–2027',gradeId:'grade',gradeName:'Khối 10',name:'10B',description:'',status:'Active',studentCount:0}],members:[{studentId:'student-1',username:'student-1',fullName:label,enrolledAt:'2026-11-26T00:00:00Z',removedAt:null}],calls:[] as {path:string;method:string;body:Record<string,unknown>}[]}
  await page.route(url=>url.pathname.startsWith('/api/')&&(url.pathname.includes('academic-years')||url.pathname.includes('/classrooms')||url.pathname.includes('/students/import')),async route=>{
   const req=route.request(),u=new URL(req.url()),path=u.pathname,method=req.method(),body=req.headers()['content-type']?.includes('application/json')?req.postDataJSON()??{}:{}
   state.calls.push({path,method,body});const ok=(data:unknown)=>route.fulfill({json:data});const paged=(items:unknown[],totalCount=items.length)=>ok({items,page:Number(u.searchParams.get('page')??1),pageSize:20,totalCount})

@@ -4,7 +4,8 @@ type Row = {
     id: string;
     [key: string]: unknown;
 };
-export async function mockManagement(page: Page, role: 'TEACHER' | 'ADMIN') {
+export async function mockManagement(page: Page, role: 'TEACHER' | 'ADMIN', readable=false) {
+    const managementLong = readable ? 'Nguyễn Minh Anh' : 'TenKhongKhoangTrang'.repeat(12);
     const date = '2026-11-19T08:00:00Z';
     const person = (id: string): Row => ({ id, username: id, fullName: 'Họ tên ' + managementLong, email: 'test@example.invalid', phone: null, gradeId: 'grade', role: id.startsWith('teacher') ? 'TEACHER' : 'STUDENT', isActive: true, mustChangePassword: false, createdAt: date });
     const subject: Row = { id: 'subject', code: 'MATH', name: 'Toán ' + managementLong, description: 'Mô tả ' + managementLong, isActive: true, createdAt: date, updatedAt: date };

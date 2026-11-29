@@ -1,3 +1,4 @@
+import {revealAction} from './record-actions'
 import { test, expect, type Page } from '@playwright/test'
 import { fileURLToPath } from 'node:url'
 import { mockStudent } from './fixture'
@@ -40,8 +41,8 @@ for(const kind of ['practice','exam'] as const){
   await page.getByRole('button',{name:'Nộp bài',exact:true}).tap();const dialog=page.getByRole('dialog',{name:'Xác nhận nộp bài'});await expect(dialog).toBeVisible();await fits(page);expect(state.submissions).toBe(0)
   await dialog.getByRole('button',{name:'Hủy',exact:true}).tap();await expect(radio).toBeChecked();await page.getByRole('button',{name:'Nộp bài',exact:true}).tap();await dialog.getByRole('button',{name:'Xác nhận nộp',exact:true}).tap()
   await expect(page).toHaveURL(/\/result$/);expect(state.submissions).toBe(1);await fits(page)
-  await page.getByRole('link',{name:kind==='exam'?'Lịch sử thi':'Lịch sử luyện tập',exact:true}).last().tap();await expect(page.getByRole('table')).toBeVisible();await fits(page)
-  await page.getByRole('link',{name:kind==='exam'?'Xem kết quả thi':'Xem kết quả',exact:true}).tap();await expect(page).toHaveURL(/\/result$/);await fits(page)
+  await page.getByRole('link',{name:kind==='exam'?'Lịch sử thi':'Lịch sử luyện tập',exact:true}).last().tap();await expect(page.locator('[data-records]')).toBeVisible();await fits(page)
+  await revealAction(page,page.getByRole('link',{name:kind==='exam'?'Xem kết quả thi':'Xem kết quả',exact:true}));await page.getByRole('link',{name:kind==='exam'?'Xem kết quả thi':'Xem kết quả',exact:true}).tap();await expect(page).toHaveURL(/\/result$/);await fits(page)
  })
 }
 test('loading, empty, error and retry',async({page})=>{

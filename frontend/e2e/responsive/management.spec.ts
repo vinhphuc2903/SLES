@@ -1,3 +1,4 @@
+import {revealAction} from './record-actions'
 import { test, expect, type Page } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import { mockManagement } from './management-fixture';
@@ -11,7 +12,7 @@ for (const role of ['TEACHER', 'ADMIN'] as const) {
         const paths = role === 'TEACHER' ? ['/teacher', '/teacher/students', '/teacher/questions', '/teacher/exams'] : ['/admin', '/admin/teachers', '/admin/subjects'];
         for (const path of paths) {
             await page.goto(path);
-            await page.locator('main section, main table').first().waitFor();
+            await page.locator('main section, main [data-records]').first().waitFor();
             const name = path.slice(1).replaceAll('/', '-');
             const destination = process.env.MANAGEMENT_SCREENSHOTS ? fileURLToPath(new URL(`../../../docs/screenshots/teacher-admin-mobile/${process.env.MANAGEMENT_SCREENSHOTS}-${name}-390.png`, import.meta.url)) : info.outputPath(name + '.png');
             await page.screenshot({ path: destination });
@@ -31,11 +32,11 @@ for (const role of ['TEACHER', 'ADMIN'] as const) {
             await page.keyboard.press('Escape');
         }
         await page.goto(base);
-        await expect(page.getByRole('table')).toBeVisible();
+        await expect(page.locator('[data-records]')).toBeVisible();
         await fits(page);
         await page.getByRole(role === 'ADMIN' ? 'searchbox' : 'textbox', { name: 'Tìm kiếm', exact: true }).fill(role === 'TEACHER' ? 'student-1' : 'teacher-1');
         await page.getByRole('button', { name: role === 'TEACHER' ? 'Áp dụng' : 'Tìm kiếm', exact: true }).tap();
-        await expect(page.getByRole('table').getByRole('row')).toHaveCount(2);
+        await expect(page.locator('[data-records] [data-record-row]')).toHaveCount(1);
         await page.goto(base + '/new');
         await page.getByRole('button', { name: role === 'TEACHER' ? 'Tạo học sinh' : 'Tạo giáo viên', exact: true }).tap();
         await expect(page.getByRole('alert').first()).toBeVisible();
@@ -93,7 +94,7 @@ for (const [resource, path, role] of [
         const state = await mockManagement(page, role);
         await login(page, role);
         await page.goto(path);
-        const table = page.getByRole('table');
+        const table = page.locator('[data-records]');
         await expect(table).toBeVisible();
         await fits(page);
         const all = table.getByRole('checkbox').first();
@@ -191,20 +192,21 @@ test('Teacher exam schedule, edit, grant/revoke and historical result', async ({
     await fits(page);
     await page.getByRole('button', { name: 'Tạo bài kiểm tra', exact: true }).tap();
     await expect(page).toHaveURL(/exams-new$/);
+    await expect(page.getByRole('button', { name: 'Lưu bài kiểm tra', exact: true })).toBeVisible();
     await page.getByLabel('Tên bài kiểm tra', { exact: true }).fill('Edited exam');
     await page.getByRole('button', { name: 'Lưu bài kiểm tra' }).tap();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Edited exam');
     await page.goto('/teacher/exams/exam-1/permissions');
-    await page.getByRole('button', { name: 'Cấp quyền cho student-1', exact: true }).tap();
+    await revealAction(page,page.getByRole('button', { name: 'Cấp quyền cho student-1', exact: true }));await page.getByRole('button', { name: 'Cấp quyền cho student-1', exact: true }).tap();
     await dialogFits(page);
     await page.getByRole('dialog').getByRole('button', { name: 'Cấp quyền cho student-1', exact: true }).tap();
-    await expect(page.getByRole('button', { name: 'Thu hồi quyền', exact: true })).toBeVisible();
+    await revealAction(page,page.getByRole('button', { name: 'Thu hồi quyền', exact: true }));await expect(page.getByRole('button', { name: 'Thu hồi quyền', exact: true })).toBeVisible();
     await fits(page);
     await page.getByRole('button', { name: 'Thu hồi quyền', exact: true }).tap();
     await page.getByRole('dialog').getByRole('button', { name: 'Thu hồi quyền', exact: true }).tap();
     await expect(page.getByText('Đã thu hồi', { exact: true })).toBeVisible();
     await page.goto('/teacher/exams/exam-1/results');
-    await page.getByRole('link', { name: 'Xem bài làm' }).tap();
+    await revealAction(page,page.getByRole('link', { name: 'Xem bài làm' }));await page.getByRole('link', { name: 'Xem bài làm' }).tap();
     await expect(page.getByText(/Điểm: 8/)).toBeVisible();
     await fits(page);
     expect(state.requests.filter(r => r.path === '/api/teacher/exams' && r.method === 'POST')).toHaveLength(1);
@@ -238,12 +240,12 @@ for (const role of ['TEACHER', 'ADMIN'] as const)
         await page.goto(role === 'TEACHER' ? '/teacher/students' : '/admin/teachers');
         await expect(page.getByRole('status').first()).toBeVisible();
         await fits(page);
-        await expect(page.getByRole('table')).toBeVisible();
+        await expect(page.locator('[data-records]')).toBeVisible();
         state.loading = false;
         state.empty = true;
         await page.reload();
         await expect(page.getByRole('heading', { name: role === 'ADMIN' ? 'Không tìm thấy giáo viên' : 'Chưa có dữ liệu', exact: true })).toBeVisible();
-        await expect(page.getByRole('table')).toBeHidden();
+        await expect(page.locator('[data-records]')).toBeHidden();
         await fits(page);
         state.empty = false;
         state.error = true;
@@ -252,7 +254,7 @@ for (const role of ['TEACHER', 'ADMIN'] as const)
         await fits(page);
         state.error = false;
         await page.getByRole('button', { name: 'Thử lại' }).first().tap();
-        await expect(page.getByRole('table')).toBeVisible();
+        await expect(page.locator('[data-records]')).toBeVisible();
     });
 test('Voluntary password changed but session renewal unavailable', async ({ page }) => {
     const state = await mockManagement(page, 'TEACHER');

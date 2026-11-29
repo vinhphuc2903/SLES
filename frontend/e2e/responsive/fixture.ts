@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 export const longWord = 'ChuỗiDàiKhôngCóKhoảngTrắng'.repeat(8)
-export async function mockStudent(page: Page) {
+export async function mockStudent(page: Page, readable=false) {
+ const longWord=readable?'Ôn tập học kỳ I': 'ChuỗiDàiKhôngCóKhoảngTrắng'.repeat(8)
  const now=()=>new Date().toISOString()
  const user={id:'student',username:'mobile_student',fullName:'Nguyễn Học Sinh '+longWord,role:'STUDENT',gradeId:'grade10',mustChangePassword:false}
  const subject={id:'subject',name:'Toán học '+longWord,description:'Môn học trên điện thoại',gradeName:'Khối 10',chapterCount:1}

@@ -36,7 +36,7 @@ describe('Shared bulk management UX', () => {
     expect(screen.getByRole('checkbox', { name: all })).toBePartiallyChecked()
     select(all); expect(screen.getByText('Đã chọn: 2 (chỉ trang hiện tại)')).toBeVisible()
     expect(screen.getByRole('checkbox', { name: all })).toBeChecked()
-    click('Bỏ chọn'); expect(screen.getByRole('button', { name: 'Xóa đã chọn' })).toBeDisabled()
+    click('Bỏ chọn'); expect(screen.queryByRole('button', { name: 'Xóa đã chọn' })).not.toBeInTheDocument()
     select(all); select(all); expect(screen.getByText('Đã chọn: 0 (chỉ trang hiện tại)')).toBeVisible()
   })
   it('clears stale selection and confirmation on filter/page/data or ownership changes', () => {
