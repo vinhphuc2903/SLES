@@ -24,7 +24,7 @@ public sealed class BulkManagementPostgresTests
             async Task Sql(string sql) => await new NpgsqlCommand(sql, connection).ExecuteNonQueryAsync();
             var root = new DirectoryInfo(AppContext.BaseDirectory);
             while (root is not null && !File.Exists(Path.Combine(root.FullName, "SLES.slnx"))) root = root.Parent;
-            foreach (var path in new[] { "database/SLES_Database_v1_2.sql", "database/001_question_difficulty_up.sql" })
+            foreach (var path in new[] { "database/SLES_Database_v1_2.sql", "database/001_question_difficulty_up.sql", "database/002_classrooms_up.sql" })
                 await Sql(await File.ReadAllTextAsync(Path.Combine(root!.FullName, path)));
             await using var db = new SlesDbContext(new DbContextOptionsBuilder<SlesDbContext>().UseNpgsql(local).Options);
             var now = DateTimeOffset.UtcNow;

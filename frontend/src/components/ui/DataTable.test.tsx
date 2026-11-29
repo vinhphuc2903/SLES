@@ -1,0 +1,15 @@
+import {afterEach,beforeEach,expect,it,vi} from 'vitest'
+import {cleanup,fireEvent,render,screen} from '@testing-library/react'
+import {useState} from 'react'
+import {MemoryRouter,Link} from 'react-router'
+import {DataTable} from './DataTable'
+let mobile=false
+vi.mock('./useMobile',()=>({useMobile:()=>mobile}))
+beforeEach(()=>{mobile=false});afterEach(cleanup)
+const rows=[{id:'1',name:'Nguyễn Minh Anh',username:'student1'},{id:'2',name:'Trần Thu Hà',username:'student2'}]
+function Records(){const [selected,setSelected]=useState<string[]>([]);return <><p>Selected: {selected.join(',')}</p><DataTable rows={rows} getRowKey={r=>r.id} columns={[{key:'select',header:'Chọn',render:r=><input type="checkbox" aria-label={'Select '+r.id} checked={selected.includes(r.id)} onChange={e=>setSelected(e.target.checked?[...selected,r.id]:selected.filter(id=>id!==r.id))}/>},{key:'name',header:'Họ tên',render:r=>r.name},{key:'username',header:'Tài khoản',render:r=>r.username},{key:'status',header:'Trạng thái',render:()=> 'Hoạt động'},{key:'contact',header:'Email',render:()=> 'synthetic@example.invalid'},{key:'action',header:'Thao tác',render:r=><Link to={'/students/'+r.id}>Chi tiết {r.id}</Link>}]}/></>}
+it('uses semantic desktop table and a single set of selection controls',()=>{render(<MemoryRouter><Records/></MemoryRouter>);expect(screen.getByRole('table')).toBeVisible();expect(screen.getAllByRole('checkbox')).toHaveLength(2);expect(screen.queryByRole('list')).not.toBeInTheDocument()})
+it('uses compact mobile records with identity, metadata and expandable secondary fields',()=>{mobile=true;render(<MemoryRouter><Records/></MemoryRouter>);expect(screen.getByRole('list',{name:'Danh sách bản ghi'})).toBeVisible();expect(screen.queryByRole('table')).not.toBeInTheDocument();expect(screen.getByText('Nguyễn Minh Anh')).toBeVisible();expect(screen.getByText('student1')).toBeVisible();expect(screen.getAllByText('Thông tin thêm')).toHaveLength(2);expect(screen.getAllByRole('checkbox')).toHaveLength(2)})
+it('keeps parent selection through mobile/desktop switches without mounting duplicate controls',()=>{const view=render(<MemoryRouter><Records/></MemoryRouter>);fireEvent.click(screen.getByRole('checkbox',{name:'Select 1'}));mobile=true;view.rerender(<MemoryRouter><Records/></MemoryRouter>);expect(screen.getByRole('checkbox',{name:'Select 1'})).toBeChecked();mobile=false;view.rerender(<MemoryRouter><Records/></MemoryRouter>);expect(screen.getByRole('checkbox',{name:'Select 1'})).toBeChecked();expect(screen.getAllByRole('checkbox')).toHaveLength(2)})
+it('retains explicit matrix tables on mobile',()=>{mobile=true;render(<DataTable matrix rows={rows} getRowKey={r=>r.id} columns={[{key:'name',header:'Name',render:r=>r.name}]}/>);expect(screen.getByRole('table')).toBeVisible()})
+it('renders shared empty state without a blank table or list',()=>{render(<DataTable rows={[]} getRowKey={()=>''} columns={[]}/>);expect(screen.getByText('Chưa có dữ liệu')).toBeVisible();expect(screen.queryByRole('table')).not.toBeInTheDocument()})

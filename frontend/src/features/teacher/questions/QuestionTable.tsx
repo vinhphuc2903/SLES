@@ -21,7 +21,7 @@ export function QuestionTable({ rows, chapterId, editable, actions }: { rows: Qu
     {error && <p role="alert">{error}</p>}{request && error && <Button loading={m.isPending} onClick={() => void submit(request)}>Kiểm tra lại yêu cầu xuất bản</Button>}
     {result && <section aria-label="Kết quả xuất bản"><p>Yêu cầu: {result.requestedCount} · Đã xuất bản: {result.publishedCount} · Bỏ qua: {result.skippedCount}</p>{result.errors.map(e => <p role="alert" key={e.questionId}><Link to={'/teacher/questions/' + e.questionId}>{e.questionId}</Link>: {errors[e.code] ?? e.code}</p>)}</section>}
     <BulkManagement selectionLabel="Chọn tất cả bản nháp trên trang này" rowSelectionLabel="Chọn câu " disabled={blocked}
-      extraActions={({ids,busy}) => editable && <><Button disabled={busy || !ids.length} onClick={() => { setPublishIds(ids); setMode('selected') }}>Xuất bản đã chọn</Button><Button variant="secondary" disabled={busy} onClick={() => setMode('all')}>Xuất bản mọi bản nháp hợp lệ trong chương</Button></>}
+      extraActions={({ids,busy}) => editable && <>{ids.length>0&&<Button disabled={busy || !ids.length} onClick={() => { setPublishIds(ids); setMode('selected') }}>Xuất bản đã chọn</Button>}<Button variant="secondary" disabled={busy} onClick={() => setMode('all')}>Xuất bản mọi bản nháp hợp lệ trong chương</Button></>}
       rows={rows} scope={chapterId} endpoint="/api/teacher/questions/bulk-delete" action="Xóa đã chọn" consequence="Chỉ ẩn câu hỏi bản nháp chưa có lịch sử luyện tập hoặc bài thi. Các câu tham chiếu sẽ được giữ." eligible={row => row.status === 'Draft'} label={row => row.content.slice(0, 100)}>
     {selection => <DataTable rows={rows} getRowKey={q => q.id} columns={[
       ...(selection ? [selection] : []),

@@ -26,6 +26,6 @@ export function ChapterReader(){
  if(q.isPending)return <ListSkeleton/>
  if(q.isError)return <QueryError error={q.error} retry={()=>void q.refetch()}/>
  const d=q.data,c=d.chapter
- return <div className="space-y-6"><PageHeader title={c.name} description={c.subjectName+' · '+c.gradeName+' · Phiên bản '+d.version} actions={<Link to={'/student/chapters/'+chapterId+'/practice'}>Luyện tập chương này</Link>}/><Link to={'/student/subjects/'+c.subjectId}>Về danh sách chương của môn</Link><Card><article aria-label="Nội dung lý thuyết" className="markdown-preview overflow-x-auto">{d.contentFormat==='Markdown'?<Markdown skipHtml remarkPlugins={[remarkGfm]}>{d.content||'*Chưa có nội dung.*'}</Markdown>:<p className="whitespace-pre-wrap">{d.content}</p>}</article></Card><Link to="/student/subjects">Tất cả môn học</Link></div>
+ return <div className="space-y-6"><PageHeader title={c.name} description={c.subjectName+' · '+c.gradeName+' · Phiên bản '+d.version} actions={<Link to={'/student/chapters/'+chapterId+'/practice'}>Luyện tập chương này</Link>}/><Link to={'/student/subjects/'+c.subjectId}>Về danh sách chương của môn</Link><Card><article aria-label="Nội dung lý thuyết" className="markdown-preview min-w-0">{d.contentFormat==='Markdown'?<Markdown skipHtml remarkPlugins={[remarkGfm]}>{d.content||'*Chưa có nội dung.*'}</Markdown>:<p className="whitespace-pre-wrap">{d.content}</p>}</article></Card><Link to="/student/subjects">Tất cả môn học</Link></div>
 }
 

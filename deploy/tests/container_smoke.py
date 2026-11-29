@@ -40,7 +40,7 @@ def main():
         for name in ('docker-compose.staging.yml', '.env.example'):
             shutil.copy2(REPO / 'deploy' / name, deploy / name)
         (root / 'database').mkdir()
-        for name in ('SLES_Database_v1_2.sql', '001_question_difficulty_up.sql'):
+        for name in ('SLES_Database_v1_2.sql', '001_question_difficulty_up.sql', '002_classrooms_up.sql'):
             shutil.copy2(REPO / 'database' / name, root / 'database' / name)
         run(['python3', str(deploy / 'scripts/setup.py'), '--host', 'localhost',
              '--email', 'image-check@example.invalid', '--release', 'local'])

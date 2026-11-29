@@ -24,9 +24,9 @@ Node setup caches npm downloads using `frontend/package-lock.json`; each job ins
 4. Replaces TCP trust with SCRAM password authentication and reloads PostgreSQL.
 5. Exports connection settings via the runner's temporary `GITHUB_ENV` file.
 
-The authenticated readiness command fails the job if the role cannot connect. Each backend integration test creates its own UUID database, applies the repository schema, seeds roles/users and drops the database in finally. The upgrade test applies the difficulty migration itself. Do not pre-initialize the service's `postgres` database with business tables: that would not exercise the tests' isolated schema setup. A TRX verifier requires all three PostgreSQL tests (including bulk data integrity/rollback) to have passed, preventing silent skips.
+The authenticated readiness command fails the job if the role cannot connect. Each backend integration test creates its own UUID database, applies the repository schema, seeds roles/users and drops the database in finally. The upgrade test applies the difficulty migration itself. Do not pre-initialize the service's `postgres` database with business tables: that would not exercise the tests' isolated schema setup. A TRX verifier requires all four PostgreSQL tests (including bulk integrity and classroom upgrade/rollback) to have passed, preventing silent skips.
 
-The E2E runner creates its own `sles_e2e_<uuid>` database, applies schema + difficulty migration, generates its own bootstrap password/JWT signing key and starts temporary API/Vite processes. The API readiness check requires HTTP 401 at `/api/auth/me`; Vite requires HTTP 200. Tests never connect to an existing application database. Normal completion, failures and SIGINT/SIGTERM trigger process-group termination and database cleanup. GitHub also destroys service containers when the job ends; this is the final cleanup boundary for hard kills or runner failures.
+The E2E runner creates its own `sles_e2e_<uuid>` database, applies schema + difficulty + classroom migrations, generates its own bootstrap password/JWT signing key and starts temporary API/Vite processes. The API readiness check requires HTTP 401 at `/api/auth/me`; Vite requires HTTP 200. Tests never connect to an existing application database. Normal completion, failures and SIGINT/SIGTERM trigger process-group termination and database cleanup. GitHub also destroys service containers when the job ends; this is the final cleanup boundary for hard kills or runner failures.
 
 | Variable | Source / purpose |
 |---|---|
@@ -56,7 +56,7 @@ No workflow reads staging `.env`, Docker secrets or the development database. Fo
 
 ## Local verification
 
-Run from the repository root, with .NET 10, Node 22, Python 3 and PostgreSQL client tools available. Use an isolated local test server/role, never a production connection. `SLES_TEST_POSTGRES_ADMIN` must be explicitly set to include integration tests; without it the local xUnit attribute skips those two tests, unlike CI where this is rejected.
+Run from the repository root, with .NET 10, Node 22, Python 3 and PostgreSQL client tools available. Use an isolated local test server/role, never a production connection. `SLES_TEST_POSTGRES_ADMIN` must be explicitly set to include integration tests; without it the local xUnit attribute skips those four tests, unlike CI where this is rejected.
 
 ```bash
 dotnet restore SLES.slnx
@@ -101,3 +101,16 @@ The Phase 14A extension adds bulk management coverage: see [BulkDeleteManagement
 ## Phase 13C container workflow
 
 [Docker Build & Publish](ContainerRegistry13C.md) calls all three workflows through `workflow_call` and requires their success before publishing the scanned OCI images. Their concurrency groups have distinct backend/frontend/e2e prefixes to prevent reusable-job cancellation collisions. Existing standalone triggers/checks remain. The Docker workflow alone supports version tags, build-only PRs and opt-in manual publication on main; only its publish job has `packages: write`. See the linked document for tags, Trivy policy, SPDX artifacts, permissions and the local/hosted verification boundary.
+
+## Student responsive browser coverage
+
+The E2E workflow also runs `npm run test:responsive` after the real API suite. This separate Chromium suite uses synthetic API fixtures and six viewport sizes (320–1440px); no database is used. It covers 30 student interaction flows and one 390px screenshot capture; the screenshot-only case is intentionally skipped at the other five widths. See [Student mobile UI](StudentMobileResponsive.md) for coverage and native-device limitations.
+
+## Phase 14B Teacher/Admin coverage
+
+The same responsive runner now includes Teacher/Admin CRUD, all five bulk operations, Excel import UI, exam permissions/results, password changes and loading/error recovery at all six viewports. Screenshot-only cases run at 390px; interaction cases run at every width. No workflow or dependencies changed. The real API suite now has 21 cases: the original 20 plus voluntary password change with session restoration and old-password rejection. See [Teacher/Admin audit](TeacherAdminResponsiveAudit.md) for current local results and review captures. Hosted Actions verification requires a separately authorized push.
+
+
+## Phase 14D classroom extension
+
+The real API suite now has 30 cases; the responsive suite has 141 passes and 15 intentional screenshot-only skips across six viewports. The backend TRX verifier also requires the classroom PostgreSQL integration case (four required cases total). Test database setup applies migration 002. Local backend/frontend results are 153/212 passes; see [Phase 14D verification](ClassroomManagement14D.md) for the full evidence and commands. Earlier dated results above remain historical. No hosted feature-branch run was triggered by this task.

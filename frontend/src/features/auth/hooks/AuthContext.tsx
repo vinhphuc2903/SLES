@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type PropsWithChildren } fro
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { AuthContext } from './authTypes'
-import { changePassword as changePasswordRequest, login as loginRequest, logout as logoutRequest, restoreSession } from '@/features/auth/api/authApi'
+import { changePassword as changePasswordRequest, login as loginRequest, logout as logoutRequest, restoreSession, PasswordChangedSessionError } from '@/features/auth/api/authApi'
 import { setAccessToken, setSessionExpiredHandler } from '@/lib/api/apiClient'
 import type { AuthStatus, ChangePasswordRequest, CurrentUser, LoginRequest } from '@/types/auth'
 
@@ -43,9 +43,20 @@ export function AuthProvider({ children }: PropsWithChildren) {
   }, [clearSession])
 
   const changePassword = useCallback(async (request: ChangePasswordRequest) => {
+    const currentUser = user
     await changePasswordRequest(request)
-    clearSession()
-  }, [clearSession])
+    if (!currentUser || currentUser.mustChangePassword) { clearSession(); return }
+    // The backend revoked refresh sessions. Authenticate anew; never reuse the old token.
+    queryClient.clear()
+    try {
+      const renewedUser = await loginRequest({ username: currentUser.username, password: request.newPassword })
+      setUserState(renewedUser)
+      setStatus('authenticated')
+    } catch {
+      clearSession()
+      throw new PasswordChangedSessionError()
+    }
+  }, [clearSession, queryClient, user])
 
   const setUser = useCallback((currentUser: CurrentUser) => setUserState(currentUser), [])
   const value = useMemo(() => ({ status, user, login, logout, changePassword, setUser }), [status, user, login, logout, changePassword, setUser])

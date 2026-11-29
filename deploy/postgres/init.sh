@@ -13,6 +13,7 @@ CREATE ROLE :"app_user" LOGIN PASSWORD :'app_password' NOSUPERUSER NOCREATEDB NO
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 \i /opt/sles/schema.sql
 \i /opt/sles/difficulty.sql
+\i /opt/sles/classrooms.sql
 GRANT CONNECT ON DATABASE :"db_name" TO :"app_user";
 GRANT USAGE ON SCHEMA public TO :"app_user";
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO :"app_user";

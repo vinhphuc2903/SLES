@@ -1,3 +1,4 @@
+import { ClassroomExam } from '@/features/classrooms/ClassroomExam'
 import { useState } from 'react'
 import { useParams } from 'react-router'
 import { toast } from 'sonner'
@@ -22,7 +23,7 @@ export function ExamPermissionsPage(){
  const {examId=''}=useParams(),exam=useExam(examId),[page,setPage]=useState(1),q=usePermissions(examId,page)
  return <div className="space-y-6"><PageHeader title={'Quyền tham gia: '+(exam.data?.name??'Bài kiểm tra')}/><ExamLinks id={examId}/>
  {exam.isPending?<ListSkeleton/>:exam.isError?<PermissionQueryError error={exam.error} retry={()=>void exam.refetch()}/>:exam.data.status==='Closed'||exam.data.status==='Cancelled'?<p>Bài kiểm tra đã đóng/hủy, không thể cấp thêm quyền.</p>:<EligibleStudents examId={examId} chapterId={exam.data.chapterId}/>}
- <Card title="Danh sách quyền">{q.isPending?<ListSkeleton/>:q.isError?<PermissionQueryError error={q.error} retry={()=>void q.refetch()}/>:<><DataTable emptyTitle="Chưa có quyền tham gia" emptyDescription="Cấp quyền cho học sinh đủ điều kiện để họ tham gia bài kiểm tra." rows={q.data.items} getRowKey={r=>r.studentId} columns={[
+ <ClassroomExam examId={examId}/><Card title="Danh sách quyền">{q.isPending?<ListSkeleton/>:q.isError?<PermissionQueryError error={q.error} retry={()=>void q.refetch()}/>:<><DataTable emptyTitle="Chưa có quyền tham gia" emptyDescription="Cấp quyền cho học sinh đủ điều kiện để họ tham gia bài kiểm tra." rows={q.data.items} getRowKey={r=>r.studentId} columns={[
  {key:'name',header:'Học sinh',render:r=><>{r.fullName}<p>{r.username}</p></>},{key:'grade',header:'Khối lớp',render:r=>r.gradeName??'—'},{key:'status',header:'Quyền',render:r=><Status value={r.status}/>},{key:'date',header:'Cấp lúc',render:r=>localDate(r.grantedAt)},{key:'attempt',header:'Bài làm',render:r=>r.attemptStatus?<Status value={r.attemptStatus}/>:r.hasAttempt?'Đã bắt đầu':'Chưa bắt đầu'},
  {key:'action',header:'Thao tác',render:r=>r.status==='Granted'?<ConfirmAction resource="exams" label="Thu hồi quyền" disabled={r.hasAttempt} destructive description={'Thu hồi quyền của '+r.fullName+'. Không xóa lịch sử; không thể thu hồi sau khi đã bắt đầu bài làm.'} run={()=>examApi.revoke(examId,r.studentId)}/>:null}
  ]}/><Pagination page={page} pageSize={20} totalCount={q.data.totalCount} onPageChange={setPage}/></>}</Card></div>
@@ -48,7 +49,7 @@ function Selection({examId,students,grantedIds}:{examId:string;students:Student[
  const ids=selected.filter(id=>eligible.some(s=>s.id===id))
  return <div className="space-y-4"><div className="flex flex-wrap gap-3"><Button variant="secondary" disabled={bulk.isPending} onClick={()=>setSelected(eligible.map(s=>s.id))}>Chọn tất cả trên trang</Button><Button variant="secondary" disabled={bulk.isPending} onClick={()=>setSelected([])}>Bỏ chọn</Button><Button disabled={!ids.length} loading={bulk.isPending} onClick={()=>setConfirm(true)}>Cấp quyền đã chọn ({ids.length})</Button></div>
  <DataTable emptyTitle="Không có học sinh phù hợp" emptyDescription="Không tìm thấy học sinh đang hoạt động, thuộc bạn và cùng khối với điều kiện tìm kiếm hiện tại." rows={students} getRowKey={s=>s.id} columns={[
- {key:'check',header:'Chọn',render:s=><input aria-label={'Chọn '+s.username} type="checkbox" disabled={grantedIds.has(s.id)||bulk.isPending} checked={ids.includes(s.id)} onChange={e=>setSelected(e.target.checked?[...selected,s.id]:selected.filter(id=>id!==s.id))}/>},
+ {key:'check',header:'Chọn',render:s=><label className="inline-flex size-11 cursor-pointer items-center justify-center rounded-lg focus-within:ring-2 focus-within:ring-brand-500"><input className="size-5 accent-brand-700" aria-label={'Chọn '+s.username} type="checkbox" disabled={grantedIds.has(s.id)||bulk.isPending} checked={ids.includes(s.id)} onChange={e=>setSelected(e.target.checked?[...selected,s.id]:selected.filter(id=>id!==s.id))}/></label>},
  {key:'student',header:'Học sinh',render:s=><>{s.fullName}<p>{s.username}</p></>},
  {key:'action',header:'Thao tác',render:s=>grantedIds.has(s.id)?'Đã cấp quyền':<ConfirmAction resource="exams" label={'Cấp quyền cho '+s.username} disabled={bulk.isPending} description={'Cấp quyền làm bài cho '+s.fullName+'?'} run={()=>examApi.grant(examId,s.id)}/>}
  ]}/>

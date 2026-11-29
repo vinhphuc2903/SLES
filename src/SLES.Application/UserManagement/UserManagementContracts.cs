@@ -5,9 +5,13 @@ public sealed record CreateStudentRequest(string Username, string FullName, Guid
 public sealed record UpdateUserProfileRequest(string FullName, string? Email, string? Phone);
 public sealed record UpdateStudentProfileRequest(string FullName, string? Email, string? Phone, Guid GradeId);
 public sealed record ChangeUserStatusRequest(bool IsActive);
-public sealed record UserListQuery(int Page = 1, int PageSize = 20, string? Search = null, bool? IsActive = null, Guid? GradeId = null, bool SortDescending = true);
+public sealed record UserListQuery(int Page = 1, int PageSize = 20, string? Search = null, bool? IsActive = null, Guid? GradeId = null, bool SortDescending = true, Guid? ClassroomId = null, Guid? AcademicYearId = null, bool Unassigned = false);
 
-public sealed record ManagedUserResponse(Guid Id, string Username, string FullName, string Role, Guid? GradeId, string? Email, string? Phone, bool IsActive, bool MustChangePassword, DateTimeOffset CreatedAt);
+public sealed record StudentClassroomSummary(Guid Id, string Name, string AcademicYearName);
+public sealed record ManagedUserResponse(Guid Id, string Username, string FullName, string Role, Guid? GradeId, string? Email, string? Phone, bool IsActive, bool MustChangePassword, DateTimeOffset CreatedAt)
+{
+    public IReadOnlyList<StudentClassroomSummary> CurrentClassrooms { get; init; } = [];
+}
 public sealed record CreatedUserResponse(ManagedUserResponse User, string TemporaryPassword);
 public sealed record PagedResult<T>(IReadOnlyList<T> Items, int Page, int PageSize, int TotalCount);
 

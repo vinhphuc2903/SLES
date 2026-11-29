@@ -3,7 +3,7 @@ import type { Filters as Params, ChapterStatus } from '../types/contracts'
 export function useFilters(chapters = false) {
   const [search, setSearch] = useSearchParams()
   const params: Params = { page: Math.min(100000, Math.max(1, Number(search.get('page')) || 1)), pageSize: 20,
-    search: search.get('search') || undefined, gradeId: search.get('gradeId') || undefined }
+    classroomId: search.get('classroomId')||undefined, academicYearId: search.get('academicYearId')||undefined, unassigned: search.get('unassigned')==='true'||undefined, search: search.get('search') || undefined, gradeId: search.get('gradeId') || undefined }
   if (chapters) {
     params.subjectId = search.get('subjectId') || undefined
     const status = search.get('status')

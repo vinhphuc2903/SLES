@@ -23,7 +23,7 @@ export function SubjectDetailPage() {
   const subject = query.data
   return <div className="mx-auto max-w-4xl space-y-6">
     <PageHeader eyebrow="Môn học" title={subject.name} description={subject.code + ' · Tạo ngày ' + formatDate(subject.createdAt)} />
-    <div className="flex items-center justify-between gap-3">
+    <div className="flex flex-wrap items-center justify-between gap-3">
       <Badge tone={subject.isActive ? 'success' : 'neutral'}>{subject.isActive ? 'Đang hoạt động' : 'Ngừng hoạt động'}</Badge>
       <Button variant={subject.isActive ? 'danger' : 'secondary'} onClick={() => setConfirm(true)}>{subject.isActive ? 'Ngừng hoạt động' : 'Kích hoạt'}</Button>
     </div>

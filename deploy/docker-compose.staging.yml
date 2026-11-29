@@ -65,6 +65,7 @@ services:
       - ./postgres/init.sh:/docker-entrypoint-initdb.d/10-sles.sh:ro
       - ../database/SLES_Database_v1_2.sql:/opt/sles/schema.sql:ro
       - ../database/001_question_difficulty_up.sql:/opt/sles/difficulty.sql:ro
+      - ../database/002_classrooms_up.sql:/opt/sles/classrooms.sql:ro
     networks: [database]
     healthcheck:
       test: [CMD-SHELL, 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
