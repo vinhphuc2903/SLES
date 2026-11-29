@@ -37,10 +37,10 @@ export function ChangePasswordPage() {
   }
 
   return (
-    <main className="grid min-h-dvh place-items-center bg-[#f6f8fc] px-4 py-10">
-      <section className="w-full max-w-[520px] rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/[0.04] sm:p-9">
+    <main className="grid min-h-dvh place-items-center bg-slate-50 px-4 py-6">
+      <section className="w-full max-w-[520px] rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
         <div className="grid size-12 place-items-center rounded-2xl bg-brand-50 text-brand-700"><KeyRound className="size-6" /></div>
-        <div className="mt-6"><p className="text-sm font-semibold text-brand-700">Bảo mật tài khoản</p><h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">Đổi mật khẩu</h1><p className="mt-2 text-sm leading-6 text-slate-500">Mật khẩu mới cần có ít nhất 12 ký tự. {user?.mustChangePassword ? 'Sau khi đổi, bạn sẽ cần đăng nhập lại.' : 'Sau khi đổi, hệ thống sẽ tạo phiên đăng nhập mới trên thiết bị này.'}</p></div>
+        <div className="mt-4"><p className="text-sm font-semibold text-brand-700">Bảo mật tài khoản</p><h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">Đổi mật khẩu</h1><p className="mt-2 text-sm leading-6 text-slate-500">Mật khẩu mới cần có ít nhất 12 ký tự. {user?.mustChangePassword ? 'Sau khi đổi, bạn sẽ cần đăng nhập lại.' : 'Sau khi đổi, hệ thống sẽ tạo phiên đăng nhập mới trên thiết bị này.'}</p></div>
         {user?.mustChangePassword && <div className="mt-5 flex gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-5 text-amber-800"><ShieldCheck className="mt-0.5 size-4 shrink-0" /><p>Bạn cần đổi mật khẩu tạm thời trước khi tiếp tục sử dụng hệ thống.</p></div>}
         <form className="mt-6 space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
           <Field label="Mật khẩu hiện tại" type="password" autoComplete="current-password" {...register('currentPassword')} error={errors.currentPassword?.message} />

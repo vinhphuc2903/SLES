@@ -1,9 +1,27 @@
-import type { ReactNode } from 'react'
+import { isValidElement, type ReactNode } from 'react'
 import { EmptyState } from '@/components/feedback/EmptyState'
+import {useMobile} from './useMobile'
 
-export interface TableColumn<T> { key: string; header: ReactNode; render: (row: T) => ReactNode; className?: string }
-
-export function DataTable<T>({ rows, columns, getRowKey, emptyTitle = 'Chưa có dữ liệu', emptyDescription = 'Dữ liệu sẽ xuất hiện tại đây khi có sẵn.' }: { rows: T[]; columns: TableColumn<T>[]; getRowKey: (row: T) => string; emptyTitle?: string; emptyDescription?: string }) {
+export interface TableColumn<T> { key: string; header: ReactNode; render: (row: T) => ReactNode; className?: string; mobile?: 'primary'|'secondary'|'detail'|'hidden' }
+const isSelection=(key:string)=>/select|check/.test(key)
+const isAction=(key:string)=>/action/.test(key)
+/** One mounted representation, same rows and parent-owned selection; no extra requests. */
+export function DataTable<T>({ rows, columns, getRowKey, emptyTitle = 'Chưa có dữ liệu', emptyDescription = 'Dữ liệu sẽ xuất hiện tại đây khi có sẵn.', matrix=false }: { rows: T[]; columns: TableColumn<T>[]; getRowKey: (row: T) => string; emptyTitle?: string; emptyDescription?: string; matrix?:boolean }) {
+  const mobile=useMobile('(max-width: 1023px)')
   if (rows.length === 0) return <EmptyState title={emptyTitle} description={emptyDescription} />
-  return <div role="region" aria-label="Bảng dữ liệu cuộn ngang" tabIndex={0} className="min-w-0 max-w-full overflow-x-auto rounded-xl border border-slate-200"><table className="w-full min-w-[560px] border-collapse text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr>{columns.map((column) => <th key={column.key} scope="col" className={`px-4 py-3 font-semibold ${column.className ?? ''}`}>{column.header}</th>)}</tr></thead><tbody className="divide-y divide-slate-100 bg-white">{rows.map((row) => <tr key={getRowKey(row)} className="hover:bg-slate-50/70">{columns.map((column) => <td key={column.key} className={`px-4 py-3.5 text-slate-700 ${column.className ?? ''}`}>{column.render(row)}</td>)}</tr>)}</tbody></table></div>
+  if(mobile&&!matrix)return <MobileRecordList rows={rows} columns={columns} getRowKey={getRowKey}/>
+  return <div data-records="table" role="region" aria-label="Bảng dữ liệu cuộn ngang" tabIndex={0} className="data-table"><table><thead><tr>{columns.map(column=><th key={column.key} scope="col" className={column.className}>{column.header}</th>)}</tr></thead><tbody>{rows.map(row=><tr data-record-row key={getRowKey(row)}>{columns.map(column=><td key={column.key} className={column.className}>{column.render(row)}</td>)}</tr>)}</tbody></table></div>
+}
+export function MobileRecordList<T>({rows,columns,getRowKey}:{rows:T[];columns:TableColumn<T>[];getRowKey:(row:T)=>string}){
+ const selections=columns.filter(c=>isSelection(c.key))
+ return <div data-records="cards" className="record-list">{selections.length>0&&<div className="record-selection">{selections.map(c=><span key={c.key}>{c.header}</span>)}<span>Chọn trên trang này</span></div>}<ul aria-label="Danh sách bản ghi" className="space-y-3">{rows.map(row=><MobileRecordCard key={getRowKey(row)} row={row} columns={columns}/>)}</ul></div>
+}
+function MobileRecordCard<T>({row,columns}:{row:T;columns:TableColumn<T>[]}){
+ const data=columns.filter(c=>!isSelection(c.key)&&!isAction(c.key)&&c.mobile!=='hidden')
+ const primary=data.find(c=>c.mobile==='primary')??data.find(c=>/^(name|fullName|content|title|student|chapter|exam)$/.test(c.key))??data[0]
+ const identifier=data.find(c=>c!==primary&&c.key==='username')
+ const order=['status','count','score','grade','year']
+ const secondary=data.filter(c=>c!==primary&&c!==identifier&&c.mobile!=='detail'&&!/^(date|created|updated|contact|email)$/.test(c.key)).sort((a,b)=>(order.includes(a.key)?order.indexOf(a.key):99)-(order.includes(b.key)?order.indexOf(b.key):99)).slice(0,3)
+ const rest=data.filter(c=>c!==primary&&c!==identifier&&!secondary.includes(c))
+ return <li data-record-row className="record-card"><div className="record-heading">{columns.filter(c=>isSelection(c.key)).map(c=><div key={c.key}>{c.render(row)}</div>)}<div className="record-title"><div className="record-title-text">{primary?.render(row)}</div>{identifier&&<div className="record-identifier">{identifier.render(row)}</div>}</div></div><dl className="record-meta">{secondary.map(c=><div key={c.key}><dt>{c.header}</dt><dd>{c.render(row)}</dd></div>)}</dl>{rest.length>0&&<details className="record-details"><summary>Thông tin thêm</summary><dl className="record-meta">{rest.map(c=><div key={c.key}><dt>{c.header}</dt><dd>{c.render(row)}</dd></div>)}</dl></details>}{columns.filter(c=>isAction(c.key)).map(c=>{const action=c.render(row);return isValidElement<{to?:string;href?:string}>(action)&&(action.props.to||action.props.href)?<div className="record-link" key={c.key}>{action}</div>:<details key={c.key} className="record-actions"><summary>Thao tác</summary><div>{action}</div></details>})}</li>
 }

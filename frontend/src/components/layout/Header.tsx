@@ -1,5 +1,5 @@
-import { Bell, ChevronDown, LogOut, Menu, UserRound } from 'lucide-react'
-import { useState } from 'react'
+import { Bell, PanelLeft, ChevronDown, LogOut, Menu, UserRound } from 'lucide-react'
+import { useEffect,useRef,useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { useAuth } from '@/features/auth/hooks/useCurrentUser'
@@ -7,11 +7,13 @@ import { roleLabels } from './navigation'
 import { Button } from '@/components/ui/Button'
 import { ConfirmationDialog } from '@/components/ui/ConfirmationDialog'
 
-export function Header({ onMenuClick }: { onMenuClick: () => void }) {
+export function Header({ onMenuClick,collapsed,onCollapse }: { onMenuClick: () => void;collapsed:boolean;onCollapse:()=>void }) {
   const { user, logout } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false)
   const navigate = useNavigate()
+  const menuRef=useRef<HTMLDivElement>(null)
+  useEffect(()=>{if(!menuOpen)return;const close=(e:KeyboardEvent)=>{if(e.key==='Escape'){setMenuOpen(false);menuRef.current?.querySelector('button')?.focus()}};const outside=(e:PointerEvent)=>{if(!menuRef.current?.contains(e.target as Node))setMenuOpen(false)};document.addEventListener('keydown',close);document.addEventListener('pointerdown',outside);return()=>{document.removeEventListener('keydown',close);document.removeEventListener('pointerdown',outside)}},[menuOpen])
   if (!user) return null
   const initials = user.fullName.trim().split(/\s+/).slice(-2).map((part) => part[0]).join('').toUpperCase()
 
@@ -23,14 +25,14 @@ export function Header({ onMenuClick }: { onMenuClick: () => void }) {
   }
 
   return (
-    <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-xl sm:px-7">
+    <header className="app-header">
       <div className="flex items-center gap-3">
         <button type="button" aria-label="Mở điều hướng" onClick={onMenuClick} className="grid size-11 place-items-center rounded-xl text-slate-600 hover:bg-slate-100 lg:hidden"><Menu className="size-5" /></button>
-        <div className="hidden text-sm text-slate-500 sm:block">Nền tảng học tập và kiểm tra thông minh</div>
+        <button type="button" aria-label={collapsed?"Mở rộng thanh bên":"Thu gọn thanh bên"} onClick={onCollapse} className="hidden size-11 place-items-center rounded-lg hover:bg-slate-100 lg:grid"><PanelLeft className="size-5"/></button><Link to="/" className="font-bold tracking-tight text-slate-900 lg:hidden">SLES</Link><div className="hidden text-sm text-slate-600 lg:block">Không gian học tập</div>
       </div>
       <div className="flex items-center gap-2 sm:gap-4">
         <button type="button" aria-label="Thông báo" className="grid size-11 place-items-center rounded-xl text-slate-500 hover:bg-slate-100"><Bell className="size-[18px]" /></button>
-        <div className="relative">
+        <div className="relative" ref={menuRef}>
           <button type="button" aria-label={"Menu tài khoản của " + user.fullName} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)} className="flex min-h-11 items-center gap-2 rounded-xl px-1.5 text-left hover:bg-slate-50 sm:gap-3 sm:px-2">
             <span className="grid size-9 place-items-center rounded-full bg-brand-100 text-xs font-bold text-brand-800">{initials}</span>
             <span className="hidden min-w-0 sm:block"><span className="block max-w-36 truncate text-sm font-semibold text-slate-800">{user.fullName}</span><span className="block text-xs text-slate-500">{roleLabels[user.role]}</span></span>

@@ -12,3 +12,5 @@ export function Action({label,path,body,disabled=false,onDone,description}:{labe
 }
 export function Check({label,checked,onChange}:{label:string;checked:boolean;onChange:(checked:boolean)=>void}){return <label className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center"><input className="size-5" type="checkbox" aria-label={label} checked={checked} onChange={e=>onChange(e.target.checked)}/></label>}
 export function Feedback({pending,error,retry}:{pending:boolean;error:unknown;retry:()=>void}){return pending?<p role="status">Đang tải dữ liệu…</p>:error?<div role="alert">{message(error)}<Button onClick={retry}>Thử lại</Button></div>:null}
+
+export function ChoiceMore({query,label}:{query:{hasNextPage:boolean;isFetchingNextPage:boolean;fetchNextPage:()=>unknown;isError:boolean;refetch:()=>unknown};label:string}){return query.isError?<Button variant="ghost" onClick={()=>void query.refetch()}>Thử tải lại {label}</Button>:query.hasNextPage?<Button variant="ghost" loading={query.isFetchingNextPage} onClick={()=>void query.fetchNextPage()}>Tải thêm {label}</Button>:null}

@@ -9,10 +9,10 @@ import { ListSkeleton, QueryError } from '../components/QueryFeedback'
 export function AdminDashboard() {
   const { user } = useAuth()
   return <div className="space-y-8">
-    <div className="rounded-3xl bg-gradient-to-br from-brand-900 to-cyan-800 p-6 text-white sm:p-9">
-      <p className="text-sm font-semibold text-cyan-100">Không gian quản trị</p>
-      <h1 className="mt-2 text-3xl font-bold tracking-tight">Xin chào, {user?.fullName}</h1>
-      <p className="mt-3 text-sm text-white/75">Theo dõi tài khoản giáo viên và danh mục môn học trên toàn hệ thống.</p>
+    <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+      <p className="text-sm font-semibold text-brand-700">Không gian quản trị</p>
+      <p className="mt-1 text-lg font-semibold tracking-tight">Xin chào, {user?.fullName}</p>
+      <p className="mt-3 text-sm text-slate-600">Theo dõi tài khoản giáo viên và danh mục môn học trên toàn hệ thống.</p>
     </div>
     <PageHeader title="Tổng quan hệ thống" description="Số liệu tổng hợp từ danh sách giáo viên và môn học." />
     <div className="grid gap-6 xl:grid-cols-2">
@@ -25,7 +25,7 @@ export function AdminDashboard() {
         {[
           { title: 'Quản lý giáo viên', to: '/admin/teachers', create: '/admin/teachers/new', label: 'Tạo giáo viên', icon: Users, text: 'Cập nhật hồ sơ, trạng thái tài khoản và đặt lại mật khẩu.' },
           { title: 'Quản lý môn học', to: '/admin/subjects', create: '/admin/subjects/new', label: 'Tạo môn học', icon: BookOpen, text: 'Tổ chức danh mục và quản lý môn học đang hoạt động.' },
-        ].map(({ title, to, create, label, icon: Icon, text }) => <div key={to} className="rounded-2xl border border-slate-200 bg-white p-6">
+        ].map(({ title, to, create, label, icon: Icon, text }) => <div key={to} className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
           <Icon className="size-6 text-brand-700" />
           <h3 className="mt-3 font-bold text-slate-900">{title}</h3>
           <p className="mt-2 text-sm leading-6 text-slate-500">{text}</p>
@@ -48,12 +48,12 @@ function Statistics({ resource }: { resource: 'teachers' | 'subjects' }) {
   const title = resource === 'teachers' ? 'Giáo viên' : 'Môn học'
   if (failed) return <QueryError error={failed.error} retry={() => { queries.forEach((query) => void query.refetch()) }} />
   if (queries.some((query) => query.isPending)) return <ListSkeleton />
-  return <section aria-label={title} className="rounded-2xl border border-slate-200 bg-white p-6">
+  return <section aria-label={title} className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
     <h2 className="font-bold text-slate-900">{title}</h2>
-    <dl className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+    <dl className="mt-3 grid grid-cols-3 gap-2 sm:gap-3">
       {['Tổng số', 'Đang hoạt động', 'Ngừng hoạt động'].map((label, index) => <div key={label} className="rounded-xl bg-slate-50 px-3 py-4">
         <dt className="text-xs leading-5 text-slate-500">{label}</dt>
-        <dd className="mt-2 text-2xl font-bold text-slate-900">{new Intl.NumberFormat('vi-VN').format(queries[index]?.data?.totalCount ?? 0)}</dd>
+        <dd className="mt-1 text-2xl font-bold text-slate-900">{new Intl.NumberFormat('vi-VN').format(queries[index]?.data?.totalCount ?? 0)}</dd>
       </div>)}
     </dl>
     {queries[0]?.data?.totalCount === 0 && <p className="mt-4 text-sm text-slate-500">Chưa có {title.toLowerCase()} trong hệ thống.</p>}
