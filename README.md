@@ -341,11 +341,11 @@ SLES includes automated tests across the backend, frontend and browser layers.
 | Test Suite | Last Reported Passing Count | Framework |
 |---|---:|---|
 | Backend | 153 | xUnit + real PostgreSQL |
-| Frontend | 212 | Vitest |
+| Frontend | 220 | Vitest |
 | End-to-End | 30 | Playwright + real API/PostgreSQL |
-| Responsive | 141 | Playwright, six viewports |
+| Responsive | 263 | Playwright, ten viewports |
 
-Verified locally on 2026-11-27 for Phase 14D on the stacked responsive candidate; backend has zero skips. Responsive results include 138 interaction cases and three screenshot cases, with 15 intentional screenshot-only skips at other widths. ESLint, TypeScript/Vite, .NET Release, actionlint, Docker image builds/isolated Compose smoke and whitespace checks passed. These are local results, not hosted checks for unpublished branches. See [Phase 14D classroom management](docs/ClassroomManagement14D.md) and [Phase 14C release readiness](docs/ReleaseReadiness14C.md).
+The global UI redesign was verified locally on 2026-11-29. Backend includes real PostgreSQL integration tests with zero skips; API E2E uses disposable databases. Responsive coverage includes 260 interaction cases, three screenshot cases and 27 intentional screenshot-only skips across ten viewports. Results are recorded in [Global UI/UX redesign](docs/GlobalUIUXRedesign.md), together with the complete route inventory, 108 before/after screenshots, bundle comparison and accessibility/device limitations. ESLint, TypeScript/Vite and .NET Release passed. These are local results, not hosted checks or deployment approval. Earlier phase evidence remains in [Phase 14D](docs/ClassroomManagement14D.md) and [Phase 14C](docs/ReleaseReadiness14C.md).
 
 ### Backend Tests
 
@@ -536,3 +536,10 @@ Admin manages academic years and views classrooms. Teachers manage owned classro
 - [Database migration and rollback](database/README.md)
 
 This feature is on `feature/classroom-management`, stacked on the unmerged Phase 14C candidate. It has not been pushed or deployed; the earlier release/integration blockers still apply. Physical-device testing and matching hosted CI/GHCR verification remain required before deployment.
+
+
+## Global UI/UX redesign
+
+Admin, Teacher and Student screens share compact typography, controls, cards, grouped navigation and a collapsible desktop sidebar. Management lists use record cards below 1024px; advanced filters move into a mobile drawer, and destructive bulk controls appear with a selection. Classroom/year choices load additional pages only on request. Existing API, authentication, grading and exam deadline behavior is preserved.
+
+The current candidate is `feature/global-ui-ux-redesign`, based on Phase 14D commit `7c3b6e3`. It has not been pushed, merged or deployed. See [design system, route coverage, screenshots and verification](docs/GlobalUIUXRedesign.md). Physical-device review and matching hosted CI/GHCR evidence remain release prerequisites.
