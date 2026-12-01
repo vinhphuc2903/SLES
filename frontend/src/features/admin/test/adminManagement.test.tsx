@@ -1,3 +1,4 @@
+import {openRowAction} from '@/test/rowActions'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { apiClient, authApi, setAccessToken } from '@/lib/api/apiClient'
@@ -18,7 +19,7 @@ afterEach(() => {
 })
 const mount = (path: string) => { mounted = mountAdmin(path); return mounted }
 const change = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
-const submit = (label: string) => fireEvent.click(screen.getByRole('button', { name: label }))
+const submit = (label: string) => {openRowAction(label);fireEvent.click(screen.getByRole('button', { name: label }))}
 const calls = (method: string, url: string) => backend.requests.filter((request) => request.method === method && request.url === url)
 
 describe('Admin dashboard and teacher management through real frontend routes', () => {

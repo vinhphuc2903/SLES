@@ -1,3 +1,4 @@
+import {revealAction} from './responsive/record-actions'
 import { test, expect, request } from '@playwright/test'
 import { seed, login, call, sql, workbook, preview, actor, password } from './helpers'
 let data:Awaited<ReturnType<typeof seed>>
@@ -64,10 +65,10 @@ test('04 Teacher browser exam permissions grant/revoke and blueprint',async({pag
  await login(page,'e2e_teacher');await page.goto(`/teacher/exams/${data.exam.id}`)
  await expect(page.getByText('Nhận biết: cần 3, hiện có 60 — Đủ',{exact:true})).toBeVisible()
  await page.goto(`/teacher/exams/${data.exam.id}/permissions`)
- await page.getByRole('button',{name:'Cấp quyền cho e2e_student3',exact:true}).click()
+ await revealAction(page,page.getByRole('button',{name:'Cấp quyền cho e2e_student3',exact:true}));await page.getByRole('button',{name:'Cấp quyền cho e2e_student3',exact:true}).click()
  await page.getByRole('dialog').getByRole('button',{name:'Cấp quyền cho e2e_student3',exact:true}).click()
- const row=page.getByRole('row').filter({has:page.getByRole('button',{name:'Thu hồi quyền'})}).filter({hasText:'e2e_student3'})
- await row.getByRole('button',{name:'Thu hồi quyền'}).click();await page.getByRole('dialog').getByRole('button',{name:'Thu hồi quyền',exact:true}).click()
+ const row=page.getByRole('row').filter({has:page.locator('.row-action-trigger')}).filter({hasText:'e2e_student3'})
+ await row.locator('.row-action-trigger').click();await page.locator('.row-action-panel:not([hidden])').getByRole('button',{name:'Thu hồi quyền'}).click();await page.getByRole('dialog').getByRole('button',{name:'Thu hồi quyền',exact:true}).click()
  await expect(page.getByText('Đã thu hồi',{exact:true})).toBeVisible()
 })
 

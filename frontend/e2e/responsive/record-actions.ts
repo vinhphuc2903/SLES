@@ -1,8 +1,14 @@
 import type {Page,Locator} from '@playwright/test'
-/** Open mobile contextual menus as a user would; keep the business assertion unchanged. */
+/** Reveal the action by opening actual row disclosures, on desktop and mobile. */
 export async function revealAction(page:Page,target:Locator){
- if(page.viewportSize()!.width>=1024)return
  await page.locator('[data-records]').first().waitFor()
- const closed=page.locator('details.record-actions:not([open]) > summary')
- while(!await target.isVisible()&&await closed.count())await closed.first().click()
+ if(await target.isVisible())return
+ const triggers=page.locator('.row-action-trigger')
+ for(let i=0;i<await triggers.count();i++){
+  if(await target.isVisible())return
+  await triggers.nth(i).click()
+  if(await target.isVisible())return
+  await page.keyboard.press('Escape')
+ }
+ await target.waitFor({state:'visible'})
 }
