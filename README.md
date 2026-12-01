@@ -341,11 +341,11 @@ SLES includes automated tests across the backend, frontend and browser layers.
 | Test Suite | Last Reported Passing Count | Framework |
 |---|---:|---|
 | Backend | 153 | xUnit + real PostgreSQL |
-| Frontend | 220 | Vitest |
+| Frontend | 222 | Vitest |
 | End-to-End | 30 | Playwright + real API/PostgreSQL |
-| Responsive | 263 | Playwright, ten viewports |
+| Responsive | 293 | Playwright, ten viewports |
 
-The global UI redesign was verified locally on 2026-11-29. Backend includes real PostgreSQL integration tests with zero skips; API E2E uses disposable databases. Responsive coverage includes 260 interaction cases, three screenshot cases and 27 intentional screenshot-only skips across ten viewports. Results are recorded in [Global UI/UX redesign](docs/GlobalUIUXRedesign.md), together with the complete route inventory, 108 before/after screenshots, bundle comparison and accessibility/device limitations. ESLint, TypeScript/Vite and .NET Release passed. These are local results, not hosted checks or deployment approval. Earlier phase evidence remains in [Phase 14D](docs/ClassroomManagement14D.md) and [Phase 14C](docs/ReleaseReadiness14C.md).
+UI density refinement was verified locally on 2026-11-30–2026-12-01: 222 frontend tests, 30 real API/PostgreSQL E2E tests and 293 responsive passes (290 interaction cases plus three screenshot cases, with 27 intentional screenshot-only skips). ESLint and TypeScript/Vite passed. See [UI density refinement](docs/UIDensityRefinement.md) for 108 Before/After screenshots, 20 action-menu captures, keyboard checks and physical-device limitations. The unchanged backend's 153-test baseline and .NET Release results are from 2026-11-29; this frontend-only task did not rerun that suite. These are local results, not hosted checks or deployment approval. Earlier evidence remains in [Global UI/UX redesign](docs/GlobalUIUXRedesign.md), [Phase 14D](docs/ClassroomManagement14D.md) and [Phase 14C](docs/ReleaseReadiness14C.md).
 
 ### Backend Tests
 
@@ -543,3 +543,10 @@ This feature is on `feature/classroom-management`, stacked on the unmerged Phase
 Admin, Teacher and Student screens share compact typography, controls, cards, grouped navigation and a collapsible desktop sidebar. Management lists use record cards below 1024px; advanced filters move into a mobile drawer, and destructive bulk controls appear with a selection. Classroom/year choices load additional pages only on request. Existing API, authentication, grading and exam deadline behavior is preserved.
 
 The current candidate is `feature/global-ui-ux-redesign`, based on Phase 14D commit `7c3b6e3`. It has not been pushed, merged or deployed. See [design system, route coverage, screenshots and verification](docs/GlobalUIUXRedesign.md). Physical-device review and matching hosted CI/GHCR evidence remain release prerequisites.
+
+
+## Phase 14UI.2 — UI density refinement
+
+Desktop controls now use explicit 28/32/36/40px button sizes and 36px inputs. Compact tables use contextual row-action disclosures with keyboard navigation and focus restoration. Selection toolbars appear only when records are selected; student import and creation actions share the page header. Mobile/tablet retains 44px action targets and 16px input text.
+
+See [design decisions, screen review, Before/After evidence and verification](docs/UIDensityRefinement.md). This candidate is on `feature/ui-density-refinement`, based on merged main commit `d537e57`; it has not been pushed, merged or deployed.
