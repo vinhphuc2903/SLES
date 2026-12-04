@@ -6,7 +6,7 @@ const screens={ADMIN:[['admin-dashboard','/admin']],TEACHER:[['teacher-dashboard
 for(const role of ['ADMIN','TEACHER','STUDENT'] as const)test(`visual inventory ${role}`,async({page},info)=>{
  if(role==='STUDENT')await mockStudent(page,true);else await classroomFixture(page,role,true)
  const stage=process.env.UI_CAPTURE==='before'?'before':'after'
- async function capture(name:string){await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:fileURLToPath(new URL(`../../../docs/screenshots/ui-redesign/${stage}/${name}-${info.project.name}.png`,import.meta.url))})}
+ async function capture(name:string){await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:fileURLToPath(new URL(`../../../docs/screenshots/${process.env.UI_SCREENSHOT_SET??"ui-redesign"}/${stage}/${name}-${info.project.name}.png`,import.meta.url))})}
  await page.goto('/login');await expect(page.getByRole('button',{name:'Đăng nhập',exact:true})).toBeVisible();if(role==='ADMIN')await capture('login')
  await page.getByLabel('Tên đăng nhập').fill('actor');await page.getByLabel('Mật khẩu',{exact:true}).fill('Synthetic-password-123!');await page.getByRole('button',{name:'Đăng nhập',exact:true}).click();await expect(page).toHaveURL('/'+role.toLowerCase())
  for(const [name,path] of screens[role]){

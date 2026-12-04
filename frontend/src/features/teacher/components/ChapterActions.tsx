@@ -1,3 +1,4 @@
+import {Badge} from '@/components/ui/Badge'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
@@ -9,7 +10,7 @@ import { chapterApi } from '../api/teacherApi'
 import { useTeacherMutation } from '../hooks/queries'
 import type { Chapter, ChapterStatus } from '../types/contracts'
 const statusLabels: Record<ChapterStatus,string> = { Draft:'Bản nháp', Published:'Đã xuất bản', Archived:'Đã lưu trữ' }
-export function ChapterStatusBadge({status}: {status: ChapterStatus}) { return <span className="inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold">{statusLabels[status]}</span> }
+export function ChapterStatusBadge({status}: {status: ChapterStatus}) { return <Badge tone={status==='Published'?'success':status==='Draft'?'warning':'neutral'}>{statusLabels[status]}</Badge> }
 function businessError(error: unknown) {
   const e = normalizeApiError(error)
   const count = /^Chapter has (\d+) valid published questions; exactly 200 are required\.$/.exec(e.message)

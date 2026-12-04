@@ -1,3 +1,4 @@
+import {openRowAction} from '@/test/rowActions'
 import { afterEach,beforeEach,describe,expect,it } from 'vitest'
 import { cleanup,fireEvent,screen,waitFor,within } from '@testing-library/react'
 import { apiClient,authApi,setAccessToken } from '@/lib/api/apiClient'
@@ -10,7 +11,7 @@ let mounted:ReturnType<typeof mountAdmin>|undefined
 beforeEach(()=>{backend=createManagementBackend()})
 afterEach(()=>{cleanup();mounted?.client.clear();mounted=undefined;apiClient.defaults.adapter=original;authApi.defaults.adapter=originalAuth;setAccessToken(null)})
 const mount=(p:string)=>{mounted=mountAdmin(p);return mounted}
-const click=(name:string)=>fireEvent.click(screen.getByRole('button',{name}))
+const click=(name:string)=>{openRowAction(name);fireEvent.click(screen.getByRole('button',{name}))}
 const change=(label:string,value:string)=>fireEvent.change(screen.getByLabelText(label),{target:{value}})
 const confirm=(label:string)=>fireEvent.click(within(screen.getByRole('dialog')).getByRole('button',{name:label}))
 const calls=(method:string,url:string)=>backend.teacher.base.requests.filter(r=>r.method===method&&r.url===url)
@@ -123,7 +124,7 @@ describe('Exams',()=>{
  it('grants a single permission, then revokes without deleting history',async()=>{
   mount(examPath+'/permissions');await screen.findByLabelText('Chọn student01')
   click('Cấp quyền cho student01');confirm('Cấp quyền cho student01')
-  await screen.findByRole('button',{name:'Thu hồi quyền'})
+  await screen.findByRole('button',{name:'Thu hồi quyền',hidden:true});openRowAction('Thu hồi quyền')
   expect(calls('post',api+'/permissions')[0]?.body).toEqual({studentId:firstId})
   click('Thu hồi quyền');confirm('Thu hồi quyền')
   expect(await screen.findByText('Đã thu hồi')).toBeInTheDocument()
@@ -131,7 +132,7 @@ describe('Exams',()=>{
  it('disables revocation after an attempt exists',async()=>{
   backend.permissions=[{studentId:firstId,username:student.username,fullName:student.fullName,status:'Granted',hasAttempt:true,grantedAt:exam.createdAt,revokedAt:null}]
   mount(examPath+'/permissions')
-  expect(await screen.findByRole('button',{name:'Thu hồi quyền'})).toBeDisabled()
+  await screen.findByRole('button',{name:'Thu hồi quyền',hidden:true});openRowAction('Thu hồi quyền');expect(screen.getByRole('button',{name:'Thu hồi quyền'})).toBeDisabled()
  })
  it('shows distinct empty permissions and eligible students states',async()=>{
   backend.teacher.students=[];mount(examPath+'/permissions')
@@ -149,7 +150,7 @@ describe('Exams',()=>{
  it('shows grade and attempt status from permission DTO',async()=>{
   backend.permissions=[{studentId:firstId,username:student.username,fullName:student.fullName,status:'Granted',hasAttempt:true,grantedAt:exam.createdAt,revokedAt:null,gradeName:'Khối kiểm thử',attemptStatus:'Submitted'}]
   mount(examPath+'/permissions')
-  expect(await screen.findByText('Khối kiểm thử')).toBeInTheDocument()
+  expect(await screen.findByText('Khối kiểm thử')).toBeInTheDocument();openRowAction('Thu hồi quyền')
   expect(screen.getByRole('button',{name:'Thu hồi quyền'})).toBeDisabled()
  })
  it.each([[403,'Bạn không có quyền truy cập'],[404,'Không tìm thấy tài nguyên'],[500,'Máy chủ không thể tải quyền dự thi']] as const)('distinguishes permissions HTTP %s in both dependent panels',async(status,title)=>{

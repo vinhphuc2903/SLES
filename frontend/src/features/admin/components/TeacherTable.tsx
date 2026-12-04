@@ -18,7 +18,7 @@ export function TeacherTable({ rows, onAction, selection }: { selection?: TableC
       { key: 'created', header: 'Ngày tạo', render: (row) => <span className="whitespace-nowrap">{formatDate(row.createdAt)}</span> },
       { key: 'actions', header: 'Thao tác', render: (row) => <div className="flex min-w-52 flex-wrap gap-1">
         <Link to={'/admin/teachers/' + row.id} className="rounded-lg px-3 py-2 text-xs font-semibold text-brand-700 hover:bg-brand-50">Chi tiết / sửa</Link>
-        <Button variant="ghost" className="min-h-9 px-3 text-xs" aria-label={(row.isActive ? 'Ngừng hoạt động: ' : 'Kích hoạt: ') + row.fullName}
+        <Button variant={row.isActive?"danger":"ghost"} size="sm" aria-label={(row.isActive ? 'Ngừng hoạt động: ' : 'Kích hoạt: ') + row.fullName}
           onClick={() => onAction({ teacher: row, kind: 'status' })}>{row.isActive ? 'Ngừng hoạt động' : 'Kích hoạt'}</Button>
         <Button variant="ghost" className="min-h-9 px-3 text-xs" aria-label={'Đặt lại mật khẩu: ' + row.fullName}
           onClick={() => onAction({ teacher: row, kind: 'reset' })}>Đặt lại mật khẩu</Button>

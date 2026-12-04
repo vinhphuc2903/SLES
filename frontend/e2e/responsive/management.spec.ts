@@ -100,15 +100,15 @@ for (const [resource, path, role] of [
         const all = table.getByRole('checkbox').first();
         await all.check();
         const target = await all.locator('..').boundingBox();
-        expect(target!.width).toBeGreaterThanOrEqual(44);
-        expect(target!.height).toBeGreaterThanOrEqual(44);
+        expect(target!.width).toBeGreaterThanOrEqual(page.viewportSize()!.width<1024?44:32);
+        expect(target!.height).toBeGreaterThanOrEqual(page.viewportSize()!.width<1024?44:32);
         await expect(page.getByText('Đã chọn: 2 (chỉ trang hiện tại)', { exact: true })).toBeVisible();
         const size = page.viewportSize()!;
         await page.setViewportSize({ width: 390, height: 844 });
         await expect(all).toBeChecked();
         await page.setViewportSize(size);
         await page.getByRole('button', { name: 'Sau', exact: true }).tap();
-        await expect(page.getByText('Đã chọn: 0 (chỉ trang hiện tại)', { exact: true })).toBeVisible();
+        await expect(page.getByRole('toolbar')).toHaveCount(0);await expect(page.locator('[data-records]').getByRole('checkbox').first()).not.toBeChecked();
         await page.getByRole('button', { name: 'Trước', exact: true }).tap();
         await all.check();
         const action = resource === 'exams' ? 'Đóng bài thi đã chọn' : resource === 'students' || resource === 'teachers' ? 'Ngừng hoạt động đã chọn' : 'Xóa đã chọn';

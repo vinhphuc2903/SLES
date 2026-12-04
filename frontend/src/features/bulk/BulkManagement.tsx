@@ -50,12 +50,12 @@ export function BulkManagement<T extends { id: string }>({ rows, scope, endpoint
       disabled={busy || !eligible(row)} checked={ids.includes(row.id)} onChange={event => select(event.target.checked ? [...ids, row.id] : ids.filter(id => id !== row.id))} /></label>,
   }
   return <div className="space-y-3">
-    {allowed && <><div className={ids.length ? "bulk-action-bar" : "bulk-idle"} role={ids.length?"toolbar":undefined} aria-label={'Thao tác hàng loạt: ' + action}>
+    {allowed && <>{ids.length===0&&extraActions?.({ids,busy})}{ids.length>0&&<div className="bulk-action-bar" role="toolbar" aria-label={'Thao tác hàng loạt: ' + action}>
       {extraActions?.({ ids, busy })}
       <span>Đã chọn: {ids.length} (chỉ trang hiện tại)</span>
       {ids.length>0&&<><Button variant="danger" disabled={busy || !ids.length} onClick={() => setOpen(true)}>{action}</Button>
       <Button variant="secondary" disabled={busy || !ids.length} onClick={() => select([])}>Bỏ chọn</Button></>}
-    </div>
+    </div>}
     {error && <p role="alert">{error}</p>}
     {result?.identity === identity && <section aria-label="Kết quả xử lý hàng loạt" role="status">
       <p>Thành công: {result.value.successCount} · Thất bại: {result.value.failedCount}</p>
