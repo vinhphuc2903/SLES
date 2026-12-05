@@ -3,6 +3,7 @@ from xml.sax.saxutils import escape
 from pathlib import Path
 headers=['FullName','Username','Grade','Email','Classroom']
 rows=[headers] if len(sys.argv)>2 and sys.argv[2]=='--empty' else [headers,['Học sinh import','e2e_imported14d','10','','E2E 10A'],['Dòng lỗi','x','99','','']]
+if '--journey' in sys.argv: rows=[headers,['Journey Student','journey_student','10','','Journey 10A']]
 xml='<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'
 for n,row in enumerate(rows,1):
     xml+=f'<row r="{n}">'+''.join(f'<c r="{chr(65+j)}{n}" t="inlineStr"><is><t>{escape(v)}</t></is></c>' for j,v in enumerate(row))+'</row>'

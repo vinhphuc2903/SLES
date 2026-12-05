@@ -10,7 +10,12 @@
     "preview": "vite preview",
     "test": "vitest",
     "test:e2e": "python3 e2e/run.py",
-    "test:responsive": "playwright test -c playwright.responsive.config.ts"
+    "test:responsive": "playwright test -c playwright.responsive.config.ts",
+    "test:smoke": "python3 e2e/run.py --grep @smoke",
+    "test:journey": "python3 e2e/run.py --grep @journey",
+    "test:headed": "python3 e2e/run.py --grep @journey --headed",
+    "test:report": "playwright show-report playwright-report/functional",
+    "test:regression": "python3 e2e/regression.py"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

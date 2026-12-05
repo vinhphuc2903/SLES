@@ -1,11 +1,13 @@
 """Own an isolated database and processes; never accept an existing application DB."""
-import os, secrets, signal, socket, subprocess, tempfile, time, urllib.request, urllib.error, uuid
+import sys, os, secrets, signal, socket, subprocess, tempfile, time, urllib.request, urllib.error, uuid
 from pathlib import Path
 root = Path(__file__).resolve().parents[2]
 frontend = root / 'frontend'
 name = 'sles_e2e_' + uuid.uuid4().hex
 processes = []
 env = os.environ.copy()
+env.setdefault('PGCONNECT_TIMEOUT', '10')
+started = time.monotonic()
 env.update(PGHOST=env.get('SLES_E2E_PGHOST', '/tmp'), PGUSER=env.get('SLES_E2E_PGUSER', env.get('USER', 'postgres')), PGDATABASE=name, PGPORT=env.get('PGPORT', '5432'))
 def command(args, **kwargs): return subprocess.run(args, check=True, env=env, **kwargs)
 def port():
@@ -29,9 +31,13 @@ with tempfile.TemporaryDirectory(prefix='sles-e2e-') as temp:
     os.chmod(temp, 0o700)
     created = False
     try:
+        version = command(['psql', '-X', '-At', '-d', 'postgres', '-c', 'SHOW server_version_num'], capture_output=True, text=True).stdout.strip()
+        if not version.isdigit() or int(version) // 10000 != 18:
+            raise RuntimeError('E2E requires a disposable PostgreSQL 18 server')
         command(['createdb', name]); created = True
+        print('Disposable database: ' + name, flush=True)
         for file in ['database/SLES_Database_v1_2.sql', 'database/001_question_difficulty_up.sql', 'database/002_classrooms_up.sql']:
-            command(['psql', '-v', 'ON_ERROR_STOP=1', '-f', str(root/file)], stdout=subprocess.DEVNULL)
+            command(['psql', '-X', '-v', 'ON_ERROR_STOP=1', '-f', str(root/file)], stdout=subprocess.DEVNULL)
         command(['dotnet', 'build', str(root/'SLES.slnx'), '--no-restore'], stdout=subprocess.DEVNULL)
         api_port, fe_port = port(), port()
         env.update(SLES_E2E_DATABASE=name, SLES_E2E_PASSWORD='E2e!' + secrets.token_hex(16), SLES_E2E_API=f'http://127.0.0.1:{api_port}', SLES_E2E_URL=f'http://127.0.0.1:{fe_port}')
@@ -54,7 +60,7 @@ with tempfile.TemporaryDirectory(prefix='sles-e2e-') as temp:
         wait(env['SLES_E2E_API']+'/api/auth/me',api,expected=401)
         fe = subprocess.Popen(['npm','run','dev','--','--host','127.0.0.1','--port',str(fe_port),'--strictPort'],cwd=frontend,env=env|{'VITE_DEV_API_TARGET':env['SLES_E2E_API']},stdout=log,stderr=log,start_new_session=True); processes.append(fe)
         wait(env['SLES_E2E_URL'],fe)
-        result = subprocess.Popen(['npx','playwright','test'],cwd=frontend,env=env,start_new_session=True)
+        result = subprocess.Popen(['npx','playwright','test', *sys.argv[1:]],cwd=frontend,env=env,start_new_session=True)
         processes.append(result)
         result.wait()
         if result.returncode:
@@ -70,9 +76,19 @@ with tempfile.TemporaryDirectory(prefix='sles-e2e-') as temp:
         raise SystemExit(result.returncode)
     finally:
         for signum in (signal.SIGTERM, signal.SIGINT): signal.signal(signum, signal.SIG_IGN)
-        for proc in reversed(processes):
-            if proc.poll() is None:
-                os.killpg(proc.pid, signal.SIGTERM)
-                try: proc.wait(timeout=10)
-                except subprocess.TimeoutExpired: os.killpg(proc.pid, signal.SIGKILL); proc.wait()
-        if created: command(['dropdb','--force',name])
+        try:
+            for proc in reversed(processes):
+                if proc.poll() is None:
+                    try: os.killpg(proc.pid, signal.SIGTERM)
+                    except ProcessLookupError: pass
+                    try: proc.wait(timeout=10)
+                    except subprocess.TimeoutExpired:
+                        try: os.killpg(proc.pid, signal.SIGKILL)
+                        except ProcessLookupError: pass
+                        proc.wait()
+        finally:
+            if created:
+                command(['dropdb', '--force', name])
+                remaining = command(['psql', '-X', '-At', '-d', 'postgres', '-c', f"SELECT count(*) FROM pg_database WHERE datname='{name}'"], capture_output=True, text=True).stdout.strip()
+                if remaining != '0': raise RuntimeError('Disposable database cleanup failed')
+                print(f'Cleanup verified: {name}; elapsed {time.monotonic()-started:.1f}s', flush=True)
