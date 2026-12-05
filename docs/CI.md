@@ -6,7 +6,7 @@
 |---|---|---|---|
 | `.github/workflows/backend-ci.yml` | `Backend CI` | .NET 10 Release restore/build, xUnit and real PostgreSQL integration tests | 20 min |
 | `.github/workflows/frontend-ci.yml` | `Frontend CI` | Node 22, npm ci, lint, TypeScript + Vite build, Vitest | 15 min |
-| `.github/workflows/e2e-ci.yml` | `E2E CI` | .NET 10 + Node 22 + Python 3.12, Chromium, 20 browser/API tests | 25 min |
+| `.github/workflows/e2e-ci.yml` | `E2E CI` | .NET 10 + Node 22 + Python 3.12, Chromium, 20 browser/API tests | 35 min |
 
 All three use `ubuntu-latest` and run on pushes to `main`, pull requests targeting `main`, or manual dispatch. They do not use path filters, so branch-protection checks remain consistently available. Concurrency is scoped by workflow and PR/branch; newer runs cancel older ones. Jobs are independent; the E2E job builds the API but does not rerun xUnit or Vitest.
 
@@ -114,3 +114,7 @@ The same responsive runner now includes Teacher/Admin CRUD, all five bulk operat
 ## Phase 14D classroom extension
 
 The real API suite now has 30 cases; the responsive suite has 141 passes and 15 intentional screenshot-only skips across six viewports. The backend TRX verifier also requires the classroom PostgreSQL integration case (four required cases total). Test database setup applies migration 002. Local backend/frontend results are 153/212 passes; see [Phase 14D verification](ClassroomManagement14D.md) for the full evidence and commands. Earlier dated results above remain historical. No hosted feature-branch run was triggered by this task.
+
+## Phase 14QA reporting update
+
+Functional E2E now includes the connected golden journey and independent two-owner authorization test (32 total locally verified). The existing responsive suite covers ten viewports (293 passes and 27 intentional screenshot-only skips). The E2E job timeout is 35 minutes to accommodate the measured ~22-minute functional/responsive run plus hosted setup. Functional HTML lives in `frontend/playwright-report/functional/`; JUnit is `frontend/test-results/e2e.xml`. Reports upload unless cancelled; failure traces, screenshots and videos are retained locally and in the three-day CI artifact. These settings supersede the earlier video-disabled/local-trace-disabled notes. Diagnostics can contain disposable credentials and must not be shared publicly. See [Phase 14QA results and limitations](FullE2EAutomation.md); no hosted run is claimed.

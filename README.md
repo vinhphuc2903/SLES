@@ -550,3 +550,11 @@ The current candidate is `feature/global-ui-ux-redesign`, based on Phase 14D com
 Desktop controls now use explicit 28/32/36/40px button sizes and 36px inputs. Compact tables use contextual row-action disclosures with keyboard navigation and focus restoration. Selection toolbars appear only when records are selected; student import and creation actions share the page header. Mobile/tablet retains 44px action targets and 16px input text.
 
 See [design decisions, screen review, Before/After evidence and verification](docs/UIDensityRefinement.md). This candidate is on `feature/ui-density-refinement`, based on merged main commit `d537e57`; it has not been pushed, merged or deployed.
+
+## Phase 14QA — business journey automation
+
+The baseline for this work is merged `main` at `e0b993a`, including Phase 14UI.2 (the candidate-status notes above describe earlier phases). The connected golden journey uses real UI/API/PostgreSQL, separate Admin/Teacher/Student contexts and real student/question XLSX imports. An additional independent two-owner test checks authorization and refresh revocation.
+
+From `frontend/`, use `npm run test:journey`, `test:smoke`, `test:e2e`, `test:responsive`, `test:headed` or `test:report`. `npm run test:regression` runs backend/PostgreSQL, frontend, functional E2E, responsive, lint/build and workflow checks. Configure an isolated PostgreSQL 18 test server first; see [setup, coverage matrix, results and limitations](docs/FullE2EAutomation.md). Reports and failure videos/traces contain sensitive disposable test data and must not be published.
+
+Local Phase 14QA verification: **153 backend**, **222 Vitest**, **32 functional E2E** and **293 responsive** tests passed; 27 existing screenshot-only skips. The golden journey passed twice consecutively from fresh databases. Full regression completed in 23m 9.5s. Hosted CI and physical-device validation are not claimed by these local results.
